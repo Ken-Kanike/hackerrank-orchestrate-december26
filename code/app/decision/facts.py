@@ -13,7 +13,7 @@ from app.core.limits import LimitView, current_limit
 from app.core.metrics import MetricRow, build_metric_rows
 from app.core.snapshots import OutcomeSnapshot, SecondarySnapshot, select_outcome, select_secondary
 from app.core.video import SegmentStat, segment_stats
-from app.data.models import Ad, Brief, Delivery, Request, Scope
+from app.data.models import Ad, Brief, Delivery, OutcomeReport, Request, Scope
 from app.data.normalize import id_sort_key
 from app.data.repository import Repository
 
@@ -46,6 +46,7 @@ class CaseFacts:
     references: list[ReferenceFacts]
     ads: dict[str, Ad]
     extra_secondary: dict[tuple[str, str], dict[str, SecondarySnapshot]] = field(default_factory=dict)
+    reports: dict[str, list[OutcomeReport]] = field(default_factory=dict)  # raw outcome rows per case delivery
 
     @property
     def eligible_rows(self) -> list[MetricRow]:
@@ -164,4 +165,5 @@ def gather(repo: Repository, case_id: str, sheet: ConstraintSheet | None = None)
                         metrics[rep.metric] = select_secondary(repo.secondaries_for(did), did, rep.metric, req.as_of)
             extra[row.key] = metrics
     ads = {a: repo.ads[a] for a in sorted({d.ad_id for d in deliveries}, key=id_sort_key)}
-    return CaseFacts(req, brief, scopes, deliveries, limits, rows, comps, video, references, ads, extra)
+    reports = {d.delivery_id: repo.outcomes_for(d.delivery_id) for d in deliveries}
+    return CaseFacts(req, brief, scopes, deliveries, limits, rows, comps, video, references, ads, extra, reports)

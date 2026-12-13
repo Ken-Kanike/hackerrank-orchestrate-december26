@@ -15,7 +15,9 @@ from app.core.money import fmt_pct, fmt_usd, render_metric, render_number
 from app.core.snapshots import CONFIRMED, PENDING
 from app.data.normalize import id_sort_key
 from app.decision.constraints import ConstraintSheet
+from app.decision.creative import recommendations
 from app.decision.facts import CaseFacts
+from app.decision.findings import findings
 from app.decision.policy import Decision
 
 
@@ -135,6 +137,12 @@ def build_proposed(facts: CaseFacts, sheet: ConstraintSheet, decision: Decision)
     return entry
 
 
+def build_creative(facts: CaseFacts, sheet: ConstraintSheet, decision: Decision,
+                   descriptions: dict[str, dict] | None = None) -> list[dict]:
+    funded = [a.ad_id for a in sorted(decision.solve.allocations, key=lambda a: -a.amount_usd)]
+    return recommendations(facts, sheet, funded, descriptions)
+
+
 def build_comparisons(facts: CaseFacts, sheet: ConstraintSheet, decision: Decision) -> list[dict]:
     out = [build_analyzed(c, facts) for c in facts.comparisons if c.visible]
     prop = build_proposed(facts, sheet, decision)
@@ -185,10 +193,14 @@ def build_evidence(facts: CaseFacts, sheet: ConstraintSheet, decision: Decision)
     for ref in facts.references:
         add(ref.delivery.delivery_id, f"Reference delivery: {ref.ad.ad_id} in {ref.scope.region or ref.scope.country} "
             f"on {ref.delivery.delivery_date.isoformat()}, spend {fmt_usd(ref.delivery.spend_usd)}.")
+    for sid, sentence in findings(facts, sheet):
+        add(sid, sentence)
+    for rec in build_creative(facts, sheet, decision):
+        add(rec["source_id"], f"Creative basis for {rec['ad_variant_id']}: {rec['element']}.")
     return refs
 
 
-def build_rationale(facts: CaseFacts, decision: Decision) -> str:
+def build_rationale(facts: CaseFacts, decision: Decision, sheet: ConstraintSheet | None = None) -> str:
     req = facts.request
     parts: list[str] = []
     allocs = decision.solve.allocations
@@ -217,6 +229,8 @@ def build_rationale(facts: CaseFacts, decision: Decision) -> str:
         failed = [g for g in decision.gates[r.key] if g.passed is not True]
         if failed:
             parts.append(f"{r.ad_id} in {_place(facts, r.scope_id)} is held back: {failed[0].detail}.")
+    if sheet is not None:
+        parts += [sentence for _sid, sentence in findings(facts, sheet)]
     parts.append(f"Leave {fmt_usd(decision.unallocated_usd)} unallocated.")
     return " ".join(parts)
 
@@ -227,10 +241,10 @@ def build_record(facts: CaseFacts, sheet: ConstraintSheet, decision: Decision) -
         "allocations": build_allocations(decision),
         "unallocated_budget_usd": render_number(decision.unallocated_usd),
         "decision_metrics": build_decision_metrics(facts, decision),
-        "creative_recommendations": [],
+        "creative_recommendations": build_creative(facts, sheet, decision),
         "comparisons": build_comparisons(facts, sheet, decision),
         "evidence_refs": build_evidence(facts, sheet, decision),
-        "rationale": build_rationale(facts, decision),
+        "rationale": build_rationale(facts, decision, sheet),
     }
 
 

@@ -10,6 +10,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 
+from app.ai.llm import LLMClient
 from app.config import Settings, get_settings
 from app.data.repository import Repository
 from app.logging_setup import request_id_var, setup_logging
@@ -35,7 +36,8 @@ def create_app(settings: Settings | None = None, local_writes: bool = False) -> 
             raise RuntimeError(f"dataset integrity problems: {problems[:5]}")
         graph = build_default_graph()
         app.state.repo, app.state.graph = repo, graph
-        app.state.manager = RunManager(repo, graph, settings)
+        app.state.llm = LLMClient(settings)
+        app.state.manager = RunManager(repo, graph, settings, app.state.llm)
         app.state.git_sha = meta._git_sha()
         log.info("ready: %d requests loaded in %.2fs", len(repo.requests), repo.load_seconds)
         if settings.admin_token is None and not local_writes:

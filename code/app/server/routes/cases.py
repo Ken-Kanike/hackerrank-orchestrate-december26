@@ -97,9 +97,12 @@ async def make_plan(request: Request, case_id: str, body: PlanBody | None = None
     st.plan_limiter.check(request.client.host if request.client else "unknown")
     check_case(st.repo, case_id)
     body = body or PlanBody()
-    if body.reviewer:
-        raise ApiError(422, "not_available", "the reviewer node arrives with the AI layer (Phase 6)")
-    record, trace, error, degraded = await st.manager.solve_case(case_id)
+    mode = body.llm_mode or "off"
+    if mode != "off":
+        require_admin(request)  # LLM calls spend quota
+        if not st.llm.has_keys:
+            raise ApiError(503, "no_llm_keys", "set GROQ_API_KEYS or GEMINI_API_KEYS in code/.env")
+    record, trace, error, degraded = await st.manager.solve_case(case_id, llm_mode=mode, reviewer=body.reviewer)
     if record is None:
         raise ApiError(500, "case_failed", error or "case failed", trace=trace.records)
     st.plans[case_id] = {"record": record, "degraded": degraded, "trace": trace.records}
@@ -114,5 +117,3 @@ async def last_plan(request: Request, case_id: str) -> dict[str, Any]:
         raise ApiError(404, "plan_not_found", f"no plan for {case_id} yet; POST /api/plans/{case_id}")
     return st.plans[case_id]
 
-
-_ = require_admin  # LLM-mode plans will require it (Phase 6); llm_mode 'off' is free to run

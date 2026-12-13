@@ -41,6 +41,7 @@ from app.core.solver import (
 from app.core.testcost import TestCost, test_cost
 
 from .constraints import ConstraintSheet
+from .creative import creative_gates
 from .facts import CaseFacts
 
 
@@ -199,13 +200,18 @@ def _fixed_option_specs(facts: CaseFacts, sheet: ConstraintSheet) -> list[FixedO
     return specs
 
 
-def decide(facts: CaseFacts, sheet: ConstraintSheet, null_scope_cap_policy: str = "uncapped") -> Decision:
+def decide(facts: CaseFacts, sheet: ConstraintSheet, null_scope_cap_policy: str = "uncapped",
+           verdicts: dict[str, dict] | None = None) -> Decision:
     req = facts.request
     budget = req.budget_usd
     gates, overrides = evaluate_gates(facts, sheet)
+    ad_gates, creative_notes = creative_gates(facts, sheet, verdicts)
+    for key, results in gates.items():
+        if key[0] in ad_gates:
+            results.append(ad_gates[key[0]])
     fundable = [r for r in facts.rows if all(g.passed is True for g in gates[r.key])]
     ranked = sorted(fundable, key=lambda r: rank_key(r, req.objective))
-    notes: list[str] = list(sheet.notes)
+    notes: list[str] = [*sheet.notes, *creative_notes]
     incentive = sheet.incentive_usd.value_usd if sheet.incentive_usd else (req.incentive_cost_usd or ZERO)
 
     if sheet.fixed_options is not None:

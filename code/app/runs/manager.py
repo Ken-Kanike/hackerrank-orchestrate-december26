@@ -17,6 +17,8 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
+from app.ai.llm import LLMClient
+from app.ai.usage import run_id_var
 from app.config import Settings
 from app.data.repository import Repository
 from app.engine.context import RunContext
@@ -51,6 +53,7 @@ class Run:
     llm_mode: str
     dir: Path
     resumed_from: str | None = None
+    reviewer: bool = False
     status: str = "queued"  # queued | running | done | cancelled | failed
     created_at: str = field(default_factory=_now)
     finished_at: str | None = None
@@ -80,8 +83,8 @@ class Run:
 
 
 class RunManager:
-    def __init__(self, repo: Repository, graph: Graph, settings: Settings) -> None:
-        self.repo, self.graph, self.settings = repo, graph, settings
+    def __init__(self, repo: Repository, graph: Graph, settings: Settings, llm: LLMClient | None = None) -> None:
+        self.repo, self.graph, self.settings, self.llm = repo, graph, settings, llm
         self.runs: dict[str, Run] = {}
         self._lock = asyncio.Lock()
 
@@ -95,11 +98,12 @@ class RunManager:
         return next((r for r in self.runs.values() if r.active), None)
 
     # ------------------------------------------------------------------ single case
-    async def solve_case(self, case_id: str, trace_dir: Path | None = None) -> tuple[dict[str, Any] | None, Trace, str | None, bool]:
+    async def solve_case(self, case_id: str, trace_dir: Path | None = None, llm_mode: str = "off",
+                         reviewer: bool = False) -> tuple[dict[str, Any] | None, Trace, str | None, bool]:
         token = case_id_var.set(case_id)
         trace = Trace(case_id)
         try:
-            ctx = RunContext(case_id, self.repo, self.settings, trace)
+            ctx = RunContext(case_id, self.repo, self.settings, trace, llm=self.llm, llm_mode=llm_mode, reviewer=reviewer)
             await run_graph(self.graph, ctx, self.settings.case_timeout_s)
             record, error, degraded = ctx.values["validated"], None, ctx.degraded
         except CaseFailed as e:
@@ -111,7 +115,8 @@ class RunManager:
         return record, trace, error, degraded
 
     # ------------------------------------------------------------------ batch
-    async def start(self, split: str, case_ids: list[str] | None, llm_mode: str, resume_run_id: str | None = None) -> Run:
+    async def start(self, split: str, case_ids: list[str] | None, llm_mode: str, resume_run_id: str | None = None,
+                    reviewer: bool = False) -> Run:
         async with self._lock:
             active = self.active_run()
             if active is not None:
@@ -119,7 +124,7 @@ class RunManager:
             all_ids = list(self.repo.case_ids(split))  # type: ignore[arg-type]
             ids = all_ids if not case_ids else [c for c in all_ids if c in set(case_ids)]
             run_id = f"run_{datetime.now(UTC):%Y%m%dT%H%M%S}_{secrets.token_hex(3)}"
-            run = Run(run_id, split, ids, llm_mode, self.settings.runs_dir / run_id, resumed_from=resume_run_id)
+            run = Run(run_id, split, ids, llm_mode, self.settings.runs_dir / run_id, resumed_from=resume_run_id, reviewer=reviewer)
             run.dir.mkdir(parents=True, exist_ok=True)
             if resume_run_id:
                 self._import_results(run, resume_run_id)
@@ -140,7 +145,7 @@ class RunManager:
                     continue
                 item = json.loads(line)
                 cid = item["case_id"]
-                if cid in wanted and cid not in run.results and item.get("record") is not None:
+                if cid in wanted and cid not in run.results and item.get("record") is not None and not item.get("degraded"):
                     run.results[cid] = item["record"]
                     out.write(json.dumps(item, ensure_ascii=False) + "\n")
                     trace = self.settings.runs_dir / old_id / "traces" / f"{cid}.jsonl"
@@ -150,6 +155,7 @@ class RunManager:
 
     async def _execute(self, run: Run) -> None:
         run.status = "running"
+        run_id_var.set(run.run_id)
         self._publish(run, {"event": "started", **run.summary()})
         sem = asyncio.Semaphore(self.settings.case_concurrency)
         todo = [c for c in run.case_ids if c not in run.results]
@@ -162,7 +168,7 @@ class RunManager:
                 if run.cancel_requested:
                     return
                 run.running.add(cid)
-                record, _trace, error, degraded = await self.solve_case(cid, trace_dir)
+                record, _trace, error, degraded = await self.solve_case(cid, trace_dir, run.llm_mode, run.reviewer)
                 run.running.discard(cid)
                 async with write_lock:
                     with results_path.open("a", encoding="utf-8", newline="\n") as fh:

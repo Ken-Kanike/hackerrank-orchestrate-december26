@@ -7,7 +7,7 @@ Labels: **MEASURED** (a direct count reproduces the claim), **DERIVED** (the eng
 example), **INTERPRETATION** (no script can prove it; evidence listed), **PENDING** (needs a later phase),
 **MISMATCH** (the claim is wrong; *resolved* means analysis.md was corrected and the code follows the data).
 
-Summary: DERIVED 25, INTERPRETATION 3, MEASURED 47, MISMATCH (resolved) 7, PENDING 1
+Summary: DERIVED 26, INTERPRETATION 3, MEASURED 47, MISMATCH (resolved) 7
 
 | ID | analysis.md | Claim | Expected | Measured | Label | Note |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -90,7 +90,7 @@ Summary: DERIVED 25, INTERPRETATION 3, MEASURED 47, MISMATCH (resolved) 7, PENDI
 | EX-case_640 | 16 | ad_189 @ scope_1458 $120 | {'alloc': [['ad_189', 'scope_1458', 120]], 'unallocated': 0} | {'alloc': [['ad_189', 'scope_1458', 120]], 'unallocated': 0} | DERIVED |  |
 | EX-case_642 | 16 | fund ad_191 (worst case 2% passes) | {'alloc': [['ad_191', 'scope_1462', 140]], 'unallocated': 0} | {'alloc': [['ad_191', 'scope_1462', 140]], 'unallocated': 0} | DERIVED |  |
 | EX-case_643 | 16 | fall back to ad_107 (worst case 3% fails) | {'alloc': [['ad_107', 'scope_1464', 140]], 'unallocated': 0} | {'alloc': [['ad_107', 'scope_1464', 140]], 'unallocated': 0} | DERIVED |  |
-| EX-case_61 | 16 | ad_64 @ scope_1087 $140 (tie broken by the creative rule) | {'alloc': [['ad_64', 'scope_1087', 140]], 'unallocated': 0} | {'alloc': [['ad_63', 'scope_1087', 140]], 'unallocated': 0} | PENDING | needs Phase 7 creative rule; engine today: {'alloc': [['ad_63', 'scope_1087', 140]], 'unallocated': 0} |
+| EX-case_61 | 16 | ad_64 @ scope_1087 $140 (tie broken by the creative rule) | {'alloc': [['ad_64', 'scope_1087', 140]], 'unallocated': 0} | {'alloc': [['ad_64', 'scope_1087', 140]], 'unallocated': 0} | DERIVED |  |
 | EX-case_38 | 16 | ad_67 $145 if NULL cap = uncapped | {'alloc': [['ad_67', 'scope_329', 145]], 'unallocated': 0} | {'alloc': [['ad_67', 'scope_329', 145]], 'unallocated': 0} | DERIVED |  |
 | EX-case_293 | 16 | Seattle video + Boston text, 20 orders | {'alloc': [['ad_13', 'scope_291', 60], ['ad_12', 'scope_292', 60]], 'unallocated': 0} | {'alloc': [['ad_12', 'scope_292', 60], ['ad_13', 'scope_291', 60]], 'unallocated': 0} | DERIVED |  |
 | EX-case_442 | 16 | bundle $42 + $58, 17 orders, $20 left | {'alloc': [['ad_13', 'scope_293', 42], ['ad_12', 'scope_294', 58]], 'unallocated': 20} | {'alloc': [['ad_12', 'scope_294', 58], ['ad_13', 'scope_293', 42]], 'unallocated': 20} | DERIVED |  |

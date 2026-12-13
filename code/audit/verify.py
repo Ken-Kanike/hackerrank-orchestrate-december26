@@ -162,7 +162,7 @@ def measure(con: sqlite3.Connection, repo: Repository, solved: dict) -> dict[str
     m["AB-02"] = one(con, "SELECT COUNT(*) FROM (SELECT 1 FROM ab.ab_tests GROUP BY comparison_id, arm_id HAVING COUNT(*) = 2)")
     from app.core.ab import isolation_check  # catalog diff, independent of the free-text changed_element
     open_line = 0
-    for cid_ab, rows_ab in repo.ab_by_comparison.items():
+    for rows_ab in repo.ab_by_comparison.values():
         arms = sorted({r.arm_id for r in rows_ab})
         ads_ = [repo.ads[repo.deliveries[next(r.delivery_id for r in rows_ab if r.arm_id == a)].ad_id] for a in arms]
         if len(ads_) == 2 and "opening line" in isolation_check(ads_[0], ads_[1]).catalog_diffs:

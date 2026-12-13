@@ -46,7 +46,7 @@ class LoadBrief(Node):
 
 @register
 class RegexReader(Node):
-    name, kind, requires, provides = "regex_reader", "decision", ("request",), "constraints"
+    name, kind, requires, provides = "regex_reader", "decision", ("request",), "regex_sheet"
 
     async def run(self, ctx: RunContext, request: Any) -> Any:  # type: ignore[override]
         sheet = read_question(request)
@@ -94,10 +94,10 @@ class CaseFactsNode(Node):
 
 @register
 class Policy(Node):
-    name, kind, requires, provides = "policy", "decision", ("facts", "constraints", "family"), "decision"
+    name, kind, requires, provides = "policy", "decision", ("facts", "constraints", "family", "vision"), "decision"
 
-    async def run(self, ctx: RunContext, facts: Any, constraints: Any, family: Any) -> Any:  # type: ignore[override]
-        d = decide(facts, constraints, ctx.settings.null_scope_cap_policy)
+    async def run(self, ctx: RunContext, facts: Any, constraints: Any, family: Any, vision: Any) -> Any:  # type: ignore[override]
+        d = decide(facts, constraints, ctx.settings.null_scope_cap_policy, (vision or {}).get("verdicts"))
         ctx.trace.event("decision_log", mode=d.mode, family=family.family, log=d.solve.log, notes=d.notes)
         return d
 
@@ -135,29 +135,40 @@ class Evidence(Node):
 
 @register
 class TemplateWriter(Node):
-    name, kind, requires, provides = "template_writer", "decision", ("facts", "decision"), "rationale"
+    name, kind, requires, provides = "template_writer", "decision", ("facts", "decision", "constraints"), "rationale"
 
-    async def run(self, ctx: RunContext, facts: Any, decision: Any) -> Any:  # type: ignore[override]
-        return builders.build_rationale(facts, decision)
+    async def run(self, ctx: RunContext, facts: Any, decision: Any, constraints: Any) -> Any:  # type: ignore[override]
+        return builders.build_rationale(facts, decision, constraints)
 
     def digest(self, v: Any) -> Any:
         return v
 
 
 @register
+class Creative(Node):
+    name, kind, requires, provides = "creative", "decision", ("facts", "constraints", "decision", "vision"), "creative"
+
+    async def run(self, ctx: RunContext, facts: Any, constraints: Any, decision: Any, vision: Any) -> Any:  # type: ignore[override]
+        return builders.build_creative(facts, constraints, decision, (vision or {}).get("descriptions"))
+
+    def digest(self, v: Any) -> Any:
+        return [[r["ad_variant_id"], r["element"], r["source_id"]] for r in v]
+
+
+@register
 class AssembleRow(Node):
     name, kind = "assemble_row", "io"
-    requires = ("facts", "decision", "comparisons", "evidence_refs", "rationale")
-    provides = "record"
+    requires = ("facts", "decision", "comparisons", "evidence_refs", "rationale", "creative")
+    provides = "draft"
 
     async def run(self, ctx: RunContext, facts: Any, decision: Any, comparisons: Any, evidence_refs: Any,  # type: ignore[override]
-                  rationale: Any) -> Any:
+                  rationale: Any, creative: Any) -> Any:
         return {
             "case_id": facts.request.case_id,
             "allocations": builders.build_allocations(decision),
             "unallocated_budget_usd": render_number(decision.unallocated_usd),
             "decision_metrics": builders.build_decision_metrics(facts, decision),
-            "creative_recommendations": [],  # Phase 7 creative layer
+            "creative_recommendations": creative,
             "comparisons": comparisons,
             "evidence_refs": evidence_refs,
             "rationale": rationale,

@@ -81,5 +81,8 @@ async def run_graph(graph: Graph, ctx: RunContext, timeout_s: float | None = Non
     except CaseFailed as e:
         ctx.trace.event("case_end", status="error", node=e.node, error=e.error, ms=round((time.perf_counter() - t0) * 1000, 3))
         raise
+    if ctx.required_failure:
+        ctx.trace.event("case_end", status="error", error=ctx.required_failure)
+        raise CaseFailed(ctx.case_id, "llm", ctx.required_failure)
     ctx.trace.event("case_end", status="degraded" if ctx.degraded else "ok", ms=round((time.perf_counter() - t0) * 1000, 3))
     return ctx

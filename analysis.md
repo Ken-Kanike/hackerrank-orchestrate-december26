@@ -603,4 +603,4 @@ Checked by `code/audit/verify.py`; full table in [code/audit/report.md](code/aud
 - **§15 Q4, decision metrics:** the samples list eligible pairs only (270 of 270 entries).
 - **§15 Q7, rounding:** displayed values round to 2 decimals, half to even (5.125 renders as 5.12).
 - **§7 families:** 20 scored cases match no family signature. They use the default policy and are listed in the report.
-- **§16 case_61:** still pending. The engine picks ad_63 until the Phase 7 creative-rule tie-break exists.
+- **§16 case_61:** resolved in Phase 7. The required-creative cue now breaks the tie for ad_64.

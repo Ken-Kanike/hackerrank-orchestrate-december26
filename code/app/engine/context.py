@@ -19,3 +19,7 @@ class RunContext:
     trace: Trace
     values: dict[str, Any] = field(default_factory=dict)
     degraded: bool = False
+    llm: Any = None  # app.ai.llm.LLMClient; None keeps the run deterministic
+    llm_mode: str = "off"
+    reviewer: bool = False
+    required_failure: str | None = None

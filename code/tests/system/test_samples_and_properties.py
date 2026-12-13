@@ -16,8 +16,8 @@ from app.output.contract import validate_record
 pytestmark = pytest.mark.system
 D = Decimal
 
-import csv as _csv
-from pathlib import Path as _Path
+import csv as _csv  # noqa: E402
+from pathlib import Path as _Path  # noqa: E402
 
 _SAMPLE_CSV = _Path(__file__).resolve().parents[3] / "dataset" / "sample_output.csv"
 with _SAMPLE_CSV.open(encoding="utf-8", newline="") as _fh:

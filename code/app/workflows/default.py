@@ -1,12 +1,14 @@
-"""The default per-case graph (plan.md section 2.2), deterministic version."""
+"""The default per-case graph (plan.md section 2.2). AI nodes pass values through when the LLM is off."""
 
 from __future__ import annotations
 
 from app.engine.graph import Graph
+from app.nodes.ai import ConstraintMerge, LLMReader, Reviewer, Vision, Writer
 from app.nodes.deterministic import (
     AssembleRow,
     CaseFactsNode,
     Comparisons,
+    Creative,
     Evidence,
     FamilyRouter,
     LoadBrief,
@@ -19,6 +21,6 @@ from app.nodes.deterministic import (
 
 
 def build_default_graph() -> Graph:
-    nodes = [LoadRequest(), LoadBrief(), RegexReader(), FamilyRouter(), CaseFactsNode(), Policy(),
-             Comparisons(), Evidence(), TemplateWriter(), AssembleRow(), Validator()]
+    nodes = [LoadRequest(), LoadBrief(), RegexReader(), LLMReader(), ConstraintMerge(), FamilyRouter(), CaseFactsNode(), Vision(), Policy(), Creative(),
+             Comparisons(), Evidence(), TemplateWriter(), AssembleRow(), Writer(), Reviewer(), Validator()]
     return Graph("default", nodes)

@@ -35,8 +35,10 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--split", default="scored", choices=["scored", "sample"])
     p.add_argument("--base-url", default=None, help="remote server; default runs the app in-process")
     p.add_argument("--token-env", default="ADMIN_TOKEN", help="environment variable holding the bearer token (remote only)")
-    p.add_argument("--llm-mode", default="off", choices=["off"], help="LLM modes arrive with the AI layer (Phase 6)")
+    p.add_argument("--llm-mode", default=None, choices=["off", "auto", "required"], help="default: LLM_MODE from .env")
+    p.add_argument("--reviewer", action="store_true", help="let the LLM reviewer check each plan")
     p.add_argument("--resume", default=None, metavar="RUN_ID")
+    p.add_argument("--cases", default=None, help="comma-separated case IDs (partial run; needs --out)")
     p.add_argument("--out", default=None, help="output path (default: <repo>/output.csv for the scored split)")
     return p.parse_args()
 
@@ -70,7 +72,15 @@ async def run(args: argparse.Namespace) -> int:
     settings = get_settings()
     out = Path(args.out) if args.out else (settings.output_path if args.split == "scored"
                                           else settings.runs_dir / "sample_output.csv")
-    body = {"split": args.split, "llm_mode": args.llm_mode, "resume_run_id": args.resume}
+    mode = args.llm_mode or settings.llm_mode
+    if mode == "auto" and not (settings.keys_for("groq") or settings.keys_for("gemini")):
+        print("no API keys configured; running deterministic (llm_mode=off)")
+        mode = "off"
+    body = {"split": args.split, "llm_mode": mode, "reviewer": args.reviewer, "resume_run_id": args.resume,
+            "case_ids": args.cases.split(",") if args.cases else None}
+    if args.cases and not args.out:
+        print("--cases needs --out so output.csv is not replaced by a partial file", file=sys.stderr)
+        return 2
     t0 = time.perf_counter()
     if args.base_url:
         headers = {}
@@ -130,6 +140,8 @@ async def drive(client: httpx.AsyncClient, body: dict, out: Path, settings, t0: 
     from app.data.repository import Repository
 
     known = Repository.load(settings.dataset_dir).all_ids
+    if body.get("case_ids"):
+        expected = [c for c in expected if c in set(body["case_ids"])]
     errors = validate_csv(tmp, expected, budgets, known)
     if errors:
         print(f"output.csv failed the contract check ({len(errors)} problems):", file=sys.stderr)

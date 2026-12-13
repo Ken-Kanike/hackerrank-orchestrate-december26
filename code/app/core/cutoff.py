@@ -17,7 +17,7 @@ def is_visible(reported_on: date, as_of: date) -> bool:
     return reported_on <= as_of
 
 
-def visible(rows: Iterable[T], as_of: date, attr: str = "reported_on") -> tuple[list[T], list[T]]:
+def visible(rows: Iterable[T], as_of: date, attr: str = "reported_on") -> tuple[list[T], list[T]]:  # noqa: UP047
     kept: list[T] = []
     dropped: list[T] = []
     for r in rows:

@@ -35,8 +35,11 @@ async def start_run(request: Request, body: RunBody) -> dict[str, Any]:
         if bad or wrong:
             raise ApiError(422, "invalid_case_ids", "unknown case IDs or IDs from another split",
                            unknown=bad[:20], other_split=wrong[:20])
+    mode = body.llm_mode or "off"
+    if mode != "off" and not request.app.state.llm.has_keys:
+        raise ApiError(503, "no_llm_keys", "set GROQ_API_KEYS or GEMINI_API_KEYS in code/.env")
     try:
-        run = await request.app.state.manager.start(body.split, body.case_ids, body.llm_mode or "off", body.resume_run_id)
+        run = await request.app.state.manager.start(body.split, body.case_ids, mode, body.resume_run_id, body.reviewer)
     except RunConflict as e:
         raise ApiError(409, "run_active", str(e), active_run_id=e.active_run_id) from None
     except RunNotFound as e:
@@ -111,6 +114,4 @@ async def run_trace(request: Request, run_id: str, case_id: str) -> PlainTextRes
 @router.get("/runs/{run_id}/usage")
 async def run_usage(request: Request, run_id: str) -> dict[str, Any]:
     run = _run(request, run_id)
-    # LLM_MODE=off: the run made no model calls; the AI layer (Phase 6) adds a real per-call ledger.
-    return {"run_id": run.run_id, "llm_mode": run.llm_mode, "calls": 0, "input_tokens": 0, "output_tokens": 0,
-            "cost_usd": 0, "by_model": {}}
+    return {"run_id": run.run_id, "llm_mode": run.llm_mode, **request.app.state.llm.ledger.summary(run.run_id)}

@@ -39,6 +39,11 @@ class Settings(BaseSettings):
     llm_provider: Literal["groq", "gemini", "fake"] = "groq"
     groq_api_key: SecretStr | None = None
     gemini_api_key: SecretStr | None = None
+    groq_api_keys: SecretStr | None = None  # comma-separated, rotated on rate limit / rejection
+    gemini_api_keys: SecretStr | None = None
+    gemini_model: str = "gemini-2.5-flash"
+    llm_timeout_s: float = Field(default=60.0, gt=0)
+    llm_max_wait_s: float = Field(default=90.0, ge=0)  # longest wait for a rate-limited key
     model_reader: str = "openai/gpt-oss-120b"
     model_writer: str = "openai/gpt-oss-20b"
     model_vision: str = "qwen/qwen3.8-27b"
@@ -47,7 +52,7 @@ class Settings(BaseSettings):
 
     # Execution
     case_concurrency: int = Field(default=8, ge=1, le=64)
-    case_timeout_s: float = Field(default=120.0, gt=0)
+    case_timeout_s: float = Field(default=600.0, gt=0)  # includes waiting for a rate-limited key
 
     # Policy for an eligible scope whose max_spend_usd is NULL (plan.md O1).
     null_scope_cap_policy: Literal["uncapped", "unfunded"] = "uncapped"
@@ -66,6 +71,14 @@ class Settings(BaseSettings):
             return [o.strip() for o in v.split(",") if o.strip()]
         return v
 
+    def keys_for(self, provider: str) -> list[str]:
+        """All configured keys for a provider, in order, without duplicates."""
+        raw: list[str] = []
+        for v in (getattr(self, f"{provider}_api_keys"), getattr(self, f"{provider}_api_key")):
+            if v is not None:
+                raw.extend(k.strip() for k in v.get_secret_value().split(",") if k.strip())
+        return list(dict.fromkeys(raw))
+
     def public_dict(self) -> dict[str, object]:
         """Settings safe to expose (no secrets, no absolute local paths)."""
         return {
@@ -80,6 +93,7 @@ class Settings(BaseSettings):
             "case_concurrency": self.case_concurrency,
             "case_timeout_s": self.case_timeout_s,
             "null_scope_cap_policy": self.null_scope_cap_policy,
+            "keys_configured": {"groq": len(self.keys_for("groq")), "gemini": len(self.keys_for("gemini"))},
             "admin_token_configured": self.admin_token is not None,
         }
 
