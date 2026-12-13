@@ -118,7 +118,8 @@ def _money(m: re.Match[str] | None, group: int = 1) -> Decimal | None:
 
 
 _LIMIT_RULES: list[tuple[LimitClass, re.Pattern[str]]] = [
-    (LimitClass.NOT_APPROVED, re.compile(r"not approved", re.I)),
+    # A signed handoff may say a different render "is not approved"; the handoff itself stands.
+    (LimitClass.NOT_APPROVED, re.compile(r"^(?!signed trafficking handoff).*not approved", re.I | re.S)),
     (LimitClass.INDIVISIBLE_BLOCK, re.compile(r"indivisible booking|no partial placement", re.I)),
     (LimitClass.FINANCE_TERMS, re.compile(r"finance terms|contribution is \$", re.I)),
     (LimitClass.NEXT_WINDOW, re.compile(

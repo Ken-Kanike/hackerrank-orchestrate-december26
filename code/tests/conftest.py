@@ -37,3 +37,12 @@ def solved(repo: Repository):  # type: ignore[no-untyped-def]
             decision = decide(facts, sheet)
             out[cid] = (req, sheet, facts, decision, build_record(facts, sheet, decision))
     return out
+
+
+@pytest.fixture(autouse=True)
+def _isolated_verdict_store(tmp_path, monkeypatch):
+    """Tests never write into the committed verdict store."""
+    from app.creative import library
+
+    monkeypatch.setattr(library, "STORE", tmp_path / "verdicts.json")
+    monkeypatch.setattr(library, "_store", None)

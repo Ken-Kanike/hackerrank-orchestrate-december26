@@ -48,6 +48,7 @@ class Settings(BaseSettings):
     model_writer: str = "openai/gpt-oss-20b"
     model_vision: str = "qwen/qwen3.8-27b"
     model_judge: str = "openai/gpt-oss-120b"
+    llm_writer: bool = False  # rewrite the template rationale with a model; off saves most tokens
     llm_concurrency: int = Field(default=4, ge=1, le=64)
 
     # Execution

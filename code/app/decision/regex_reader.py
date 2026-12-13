@@ -282,7 +282,8 @@ def _read_asks(q: str, sheet: ConstraintSheet) -> Asks:
         r"timestamp|image detail|line of copy|opening|creative edit|keep visible|visual (?:cue|element)|"
         r"idea from the peer|what should remain in the artwork|caption and button|on-screen wording|"
         r"which cards|what should stay|new still|cue belongs|what to bring into the opening|wording change|"
-        r"carry over to a refresh|what must be displayed|what exactly should we keep", low))
+        r"carry over to a refresh|what must be displayed|what exactly should we keep|testable sentence|sentence about|"
+        r"message test|delivery-message|copy (?:test|experiment)|that angle", low))
     return Asks(
         allocation=True,
         creative_recommendation=creative or bool(sheet.required_creative_cues),

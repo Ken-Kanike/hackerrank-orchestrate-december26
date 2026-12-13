@@ -105,9 +105,12 @@ class GeminiProvider:
         from google.genai import errors, types
 
         parts = [types.Part.from_text(text=user)] + [types.Part.from_bytes(data=d, mime_type=m) for m, d in images]
+        # 2.5 models can switch thinking off; newer ones cannot, so they get room for it.
+        off = model.startswith("gemini-2.5")
         config = types.GenerateContentConfig(
-            system_instruction=system, temperature=0, max_output_tokens=max_tokens,
-            response_mime_type="application/json", thinking_config=types.ThinkingConfig(thinking_budget=0),
+            system_instruction=system, temperature=0, max_output_tokens=max_tokens if off else max_tokens + 4000,
+            response_mime_type="application/json",
+            thinking_config=types.ThinkingConfig(thinking_budget=0) if off else None,
         )
         try:
             client = genai.Client(api_key=key)

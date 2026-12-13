@@ -7,6 +7,7 @@ Creative recommendations stay empty until the Phase 7 creative layer exists.
 
 from __future__ import annotations
 
+import re
 from decimal import Decimal
 
 from app.core.ab import ComparisonResult
@@ -15,7 +16,7 @@ from app.core.money import fmt_pct, fmt_usd, render_metric, render_number
 from app.core.snapshots import CONFIRMED, PENDING
 from app.data.normalize import id_sort_key
 from app.decision.constraints import ConstraintSheet
-from app.decision.creative import recommendations
+from app.decision.creative import placement_rules, recommendations
 from app.decision.facts import CaseFacts
 from app.decision.findings import findings
 from app.decision.policy import Decision
@@ -169,6 +170,9 @@ def build_evidence(facts: CaseFacts, sheet: ConstraintSheet, decision: Decision)
             add(s.scope_id, f"Eligible placement in {s.region or s.country}. Spend cap {cap}.")
     for r in sorted(facts.eligible_rows, key=lambda r: (id_sort_key(r.scope_id), id_sort_key(r.ad_id))):
         place = _place(facts, r.scope_id)
+        for d in facts.deliveries:
+            if d.delivery_id in r.delivery_ids:
+                add(d.delivery_id, f"{d.ad_id} ran in {place} on {d.delivery_date.isoformat()} and spent {fmt_usd(d.spend_usd)}.")
         for snap in r.outcome_snapshots:
             if snap.report_id:
                 cnt = f"{snap.count} confirmed" if snap.status == CONFIRMED else snap.status
@@ -231,6 +235,14 @@ def build_rationale(facts: CaseFacts, decision: Decision, sheet: ConstraintSheet
             parts.append(f"{r.ad_id} in {_place(facts, r.scope_id)} is held back: {failed[0].detail}.")
     if sheet is not None:
         parts += [sentence for _sid, sentence in findings(facts, sheet)]
+    funded_ids = {a.ad_id for a in allocs}
+    for ad_id in sorted(funded_ids, key=id_sort_key):
+        if any(n.startswith(f"{ad_id}:") and "visual check" in n for n in decision.notes):
+            parts.append(f"Before booking, check {ad_id} against its signed artwork rule: that visual check has not been run.")
+    for ad_id, rule in sorted(placement_rules(facts).items(), key=lambda kv: id_sort_key(kv[0])):
+        crop = re.search(r"top (\d+)% of its height", rule)
+        if crop and ad_id in funded_ids:
+            parts.append(f"Serve {ad_id} only as the cleared top {crop.group(1)}% crop, with its caption and button unchanged.")
     parts.append(f"Leave {fmt_usd(decision.unallocated_usd)} unallocated.")
     return " ".join(parts)
 

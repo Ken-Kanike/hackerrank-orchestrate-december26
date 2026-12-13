@@ -9,6 +9,7 @@ the earlier run and processes only the rest. One active run at a time.
 from __future__ import annotations
 
 import asyncio
+import hashlib
 import json
 import logging
 import secrets
@@ -43,6 +44,18 @@ class RunNotFound(KeyError):
 
 def _now() -> str:
     return datetime.now(UTC).isoformat(timespec="seconds")
+
+
+def manifest(settings: Any, run: Any) -> dict[str, Any]:
+    """What produced a run: input hashes, verdict store hash and safe settings."""
+    def digest(path: Path) -> str:
+        return hashlib.sha256(path.read_bytes()).hexdigest()
+
+    data = settings.dataset_dir
+    inputs = {p.name: digest(p) for p in sorted(data.glob("*")) if p.suffix in (".sqlite", ".csv")}
+    store = Path(__file__).resolve().parents[1] / "creative" / "verdicts.json"
+    return {"run_id": run.run_id, "inputs": inputs, "verdicts_sha256": digest(store) if store.is_file() else None,
+            "settings": settings.public_dict()}
 
 
 @dataclass
@@ -128,6 +141,7 @@ class RunManager:
             run.dir.mkdir(parents=True, exist_ok=True)
             if resume_run_id:
                 self._import_results(run, resume_run_id)
+            (run.dir / "manifest.json").write_text(json.dumps(manifest(self.settings, run), indent=2), encoding="utf-8")
             (run.dir / "run.json").write_text(json.dumps({k: v for k, v in run.summary().items() if k != "counts"}, indent=2),
                                               encoding="utf-8")
             self.runs[run_id] = run

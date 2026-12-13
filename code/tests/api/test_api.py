@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+from decimal import Decimal
 
 import httpx
 import pytest
@@ -152,3 +153,14 @@ async def test_plan_rate_limit(tmp_path) -> None:  # type: ignore[no-untyped-def
     finally:
         await client.aclose()
         await mgr.__aexit__(None, None, None)
+
+
+def test_contract_check_rejects_a_broken_file(tmp_path, repo) -> None:  # type: ignore[no-untyped-def]
+    from app.output.contract import HEADER, validate_csv
+
+    bad = tmp_path / "o.csv"
+    bad.write_text(",".join(HEADER) + '\ncase_36,[],5,[],[],[],[],x\n', encoding="utf-8", newline="\n")
+    errors = validate_csv(bad, ["case_36", "case_37"], {"case_36": Decimal(100)}, repo.all_ids)
+    assert any("!= budget" in e for e in errors) and any("case coverage" in e for e in errors)
+    bad.write_text("case_id\ncase_36\n", encoding="utf-8")
+    assert validate_csv(bad, ["case_36"])[0].startswith("header")

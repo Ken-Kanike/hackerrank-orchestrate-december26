@@ -65,7 +65,18 @@ def contact_sheets(tiles: list[tuple[str, bytes]]) -> tuple[list[tuple[str, byte
     return sheets, labels
 
 
-def ad_images(dataset_dir: Path, media_paths: tuple[str, ...], segment_starts_ms: list[int]) -> tuple[list[tuple[str, bytes]], list[str]]:
+def crop_top(data: bytes, fraction: float) -> bytes:
+    """Keep the top part of an image, as served by a placement that crops it."""
+    import cv2
+    import numpy as np
+
+    img = cv2.imdecode(np.frombuffer(data, np.uint8), cv2.IMREAD_COLOR)
+    ok, buf = cv2.imencode(".jpg", img[: max(1, int(img.shape[0] * fraction))], [cv2.IMWRITE_JPEG_QUALITY, 90])
+    return buf.tobytes() if ok else data
+
+
+def ad_images(dataset_dir: Path, media_paths: tuple[str, ...], segment_starts_ms: list[int],
+              crop: float | None = None) -> tuple[list[tuple[str, bytes]], list[str]]:
     """(mime, bytes) list and a label per image (file name, with timestamp for video frames)."""
     tiles: list[tuple[str, bytes]] = []
     mimes: list[str] = []
@@ -79,8 +90,9 @@ def ad_images(dataset_dir: Path, media_paths: tuple[str, ...], segment_starts_ms
                 tiles.append((f"{path.name} at {ms / 1000:g}s", data))
                 mimes.append("image/jpeg")
         else:
-            tiles.append((path.name, path.read_bytes()))
-            mimes.append("image/png" if path.suffix.lower() == ".png" else "image/jpeg")
+            data = path.read_bytes()
+            tiles.append((path.name, crop_top(data, crop) if crop else data))
+            mimes.append("image/png" if path.suffix.lower() == ".png" and not crop else "image/jpeg")
     if len(tiles) > MAX_IMAGES:
         return contact_sheets(tiles)
     return [(m, data) for m, (_l, data) in zip(mimes, tiles, strict=True)], [label for label, _ in tiles]

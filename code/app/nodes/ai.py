@@ -7,6 +7,7 @@ patch constraints, after which code re-solves.
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
 from typing import Any
 
@@ -14,8 +15,14 @@ from app.ai.llm import LLMClient, LLMUnavailable
 from app.ai.numcheck import unsupported
 from app.ai.schemas import ReaderOutput, ReviewerOutput, WriterOutput
 from app.core.money import render_number
-from app.creative.library import check_rule, describe
-from app.decision.creative import placement_rules, static_verdict
+from app.creative.library import (
+    check_rule,
+    describe,
+    remember_description,
+    stored_description,
+    stored_verdict,
+)
+from app.decision.creative import placement_rules, played_window, static_verdict
 from app.decision.merge import merge
 from app.decision.policy import decide
 from app.engine.context import RunContext
@@ -48,14 +55,30 @@ class _AINode(Node):
             ctx.required_failure = f"{self.name}: {error}"
 
 
+_NUMBER = re.compile(r"(?<![\w-])\d[\d,]*(?:\.\d+)?")
+_DATES = re.compile(r"\b\d{4}-\d{2}-\d{2}\b|\b(?:January|February|March|April|May|June|July|August|September|October|"
+                    r"November|December) \d{1,2}(?:, \d{4})?|\b\d{1,2} (?:January|February|March|April|May|June|July|August|"
+                    r"September|October|November|December)(?: \d{4})?")
+
+
+def unexplained_numbers(request: Any, sheet: Any) -> list[str]:
+    """Numbers in the question that neither the request fields nor the regex reader account for."""
+    def value(text: str) -> float:
+        return float(text.replace(",", ""))
+
+    known = {float(request.budget_usd), float(request.secondary_limit_pct)}
+    known |= {value(n) for n in _NUMBER.findall(sheet.model_dump_json(exclude_defaults=True))}
+    return [n for n in _NUMBER.findall(_DATES.sub(" ", request.question)) if value(n) not in known]
+
+
 @register
 class LLMReader(_AINode):
-    name, requires, provides = "llm_reader", ("request",), "llm_sheet"
+    name, requires, provides = "llm_reader", ("request", "regex_sheet"), "llm_sheet"
 
-    async def run(self, ctx: RunContext, request: Any) -> Any:  # type: ignore[override]
+    async def run(self, ctx: RunContext, request: Any, regex_sheet: Any) -> Any:  # type: ignore[override]
         llm = _client(ctx)
-        if llm is None:
-            return None
+        if llm is None or not unexplained_numbers(request, regex_sheet):
+            return None  # the regex reader already accounts for everything numeric
         user = f"Request date (cutoff): {request.as_of.isoformat()}\nRequest:\n{request.question}"
         ans = await llm.ask("reader", prompt("reader"), user, ReaderOutput, case_id=ctx.case_id, max_tokens=3000)
         ctx.trace.event("llm_call", node=self.name, model=ans.model, cached=ans.cached,
@@ -92,16 +115,12 @@ class Vision(_AINode):
 
     async def run(self, ctx: RunContext, facts: Any, constraints: Any) -> Any:  # type: ignore[override]
         llm = _client(ctx)
-        if llm is None:
-            return None
         root = ctx.repo.dataset_dir
         starts = {a: sorted({s.start_ms for d in facts.deliveries if d.ad_id == a for s in facts.video.get(d.delivery_id, [])})
                   for a in facts.ads}
         verdicts: dict[str, dict] = {}
-        failed: list[str] = []
 
         def missed(ad_id: str, error: Exception) -> None:
-            failed.append(ad_id)
             ctx.degraded = True  # a resumed run will retry this case
             self.guard(ctx, error)
             ctx.trace.event("vision_unavailable", ad_id=ad_id, error=str(error)[:300])
@@ -109,25 +128,38 @@ class Vision(_AINode):
         descriptions: dict[str, dict] = {}
         for ad_id, rule in placement_rules(facts).items():
             ad = facts.ads.get(ad_id)
-            if ad is not None and static_verdict(rule, ad) is None:
+            window = played_window(facts, ad_id)
+            if ad is None or static_verdict(rule, ad, window) is not None:
+                continue
+            v = stored_verdict(root, ad, rule, window)
+            if v is None and llm is not None:
                 try:
-                    v = await check_rule(llm, root, ad, rule, starts[ad_id], ctx.case_id)
+                    v = await check_rule(llm, root, ad, rule, window, ctx.case_id)
                 except LLMUnavailable as e:
                     missed(ad_id, e)
-                    continue
-                if v is not None:
-                    verdicts[ad_id] = v.model_dump()
-        if constraints.asks.creative_recommendation or constraints.required_creative_cues:
+            if v is not None:
+                verdicts[ad_id] = {"complies": v["complies"], "evidence": v["evidence"]}
+        asks = constraints.asks
+        if asks.creative_recommendation or asks.new_creative_brief or constraints.required_creative_cues:
+            every = bool(constraints.required_creative_cues or asks.new_creative_brief)
+            videos = {d.ad_id for d in facts.deliveries if d.delivery_id in facts.video}
             for ad_id, ad in facts.ads.items():
-                try:
-                    d = await describe(llm, root, ad, starts[ad_id], ctx.case_id)
-                except LLMUnavailable as e:
-                    missed(ad_id, e)
+                if not every and ad_id not in videos:  # a description only changes video-opening advice
                     continue
-                if d is not None:
-                    descriptions[ad_id] = d.model_dump()
+                found = stored_description(root, ad)
+                if found is None and llm is not None:
+                    try:
+                        d = await describe(llm, root, ad, starts[ad_id], ctx.case_id)
+                    except LLMUnavailable as e:
+                        missed(ad_id, e)
+                        continue
+                    if d is not None:
+                        found = d.model_dump()
+                        remember_description(root, ad, found)
+                if found is not None:
+                    descriptions[ad_id] = found
                     if constraints.required_creative_cues:
-                        verdicts.setdefault(ad_id, {})["visible_text"] = [*d.visible_text, d.scene]
+                        verdicts.setdefault(ad_id, {})["visible_text"] = [*found["visible_text"], found["scene"]]
         return {"verdicts": verdicts, "descriptions": descriptions}
 
     def fallback(self, ctx: RunContext, error: Exception, **inputs: Any) -> Any:
@@ -144,7 +176,7 @@ class Writer(_AINode):
 
     async def run(self, ctx: RunContext, facts: Any, decision: Any, draft: Any) -> Any:  # type: ignore[override]
         llm = _client(ctx)
-        if llm is None:
+        if llm is None or not ctx.settings.llm_writer:
             return draft
         req = facts.request
         payload = {

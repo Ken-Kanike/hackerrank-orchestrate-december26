@@ -28,6 +28,7 @@ log = logging.getLogger(__name__)
 T = TypeVar("T", bound=BaseModel)
 
 GROQ_FALLBACKS = ("openai/gpt-oss-120b", "openai/gpt-oss-20b")
+GEMINI_FALLBACKS = ("gemini-3-flash-preview", "gemini-3.1-flash-lite")
 
 
 class LLMUnavailable(RuntimeError):
@@ -67,17 +68,23 @@ class LLMClient:
         else:
             groq = list(dict.fromkeys([primary, *GROQ_FALLBACKS]))
         steps = [("groq", m) for m in groq]
-        gemini = [("gemini", s.gemini_model)]
-        ordered = gemini + steps if s.llm_provider == "gemini" else steps + gemini
+        gemini = [("gemini", m) for m in dict.fromkeys([s.gemini_model, *GEMINI_FALLBACKS])]
+        # Vision goes to Gemini first: it reads artwork better and Groq's vision quota is small.
+        ordered = gemini + steps if s.llm_provider == "gemini" or role == "vision" else steps + gemini
         return [(p, m) for p, m in ordered if p in self.pools and len(self.pools[p])]
 
     async def ask(self, role: str, system: str, user: str, schema: type[T], *, case_id: str = "", version: str = "1",
-                  images: list[tuple[str, bytes]] | None = None, max_tokens: int = 2000) -> LLMAnswer:
+                  images: list[tuple[str, bytes]] | None = None, max_tokens: int = 2000,
+                  only: tuple[str, str] | None = None) -> LLMAnswer:
+        """``only`` pins one (provider, model), for second opinions."""
         images = images or []
-        chain = self.chain(role)
+        if only:
+            chain = [only] if len(self.pools.get(only[0], ())) else []
+        else:
+            chain = self.chain(role)
         if not chain:
             raise LLMUnavailable("no API key configured")
-        key = Cache.key(role, version, getattr(self.settings, f"model_{role}"), system, user,
+        key = Cache.key(role, version, only[1] if only else getattr(self.settings, f"model_{role}"), system, user,
                         [hashlib.sha256(d).hexdigest() for _, d in images])
         hit = self.cache.get(key)
         if hit is not None:
@@ -108,7 +115,7 @@ class LLMClient:
         prompt, transient, invalid = user, 0, 0
         for _ in range(2 * len(pool) + 4):
             try:
-                index, api_key = pool.acquire()
+                index, api_key = pool.acquire(model)
             except NoKeyAvailable as e:
                 if e.wait_s is None or e.wait_s > self.settings.llm_max_wait_s:
                     raise
@@ -120,7 +127,7 @@ class LLMClient:
                                                                   self.settings.llm_timeout_s)
             except ProviderError as e:
                 if e.kind == "rate_limit":
-                    pool.cooldown(index, e.retry_after)
+                    pool.cooldown(index, e.retry_after, model)
                     log.info("%s key #%d rate limited; rotating", provider, index + 1)
                 elif e.kind == "auth":
                     pool.retire(index)

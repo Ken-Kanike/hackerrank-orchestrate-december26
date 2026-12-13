@@ -57,3 +57,13 @@ creative rules judged by vision, different verdicts.
 - Free-tier rate limits make a full 500-case LLM run take far more than one sitting.
 - Family handling is driven by the constraints read from each question, not by 23 separate policy modules.
 - The note-interpreter node is not implemented: every note in the shipped data is classified by rules.
+
+## Artwork rules and token use
+
+Signed artwork rules are judged once and stored in `app/creative/verdicts.json` (two vision models, a third on disagreement, variants of one rule compared side by side). Runs reuse the file, so they spend no vision tokens. To check rules that are not stored yet:
+
+```bash
+python -m app.creative.library build
+```
+
+The constraint reader calls a model only when the request has numbers the regex reader cannot account for. `LLM_WRITER=false` (default) keeps the template rationale.

@@ -37,20 +37,36 @@ def cue_scores(cue: str, ads: dict[str, Ad], extra_text: dict[str, str]) -> dict
     return {a: len(want & _tokens(ad_text(ad) + " " + extra_text.get(a, ""))) / len(want) for a, ad in ads.items()}
 
 
+# Signed handoffs and cleared renders are creative rules too, although their row also sets a ceiling.
+_HANDOFF = re.compile(r"approved package uses the delivered ad|only cleared render", re.I)
+_MAX_SECONDS = re.compile(r"maximum (\d+)-second", re.I)
+
+
+def played_window(facts: CaseFacts, ad_id: str) -> tuple[int, int] | None:
+    """(start_ms, end_ms) of the video that actually played for this ad, from the segment reports."""
+    stats = [s for d in facts.deliveries if d.ad_id == ad_id for s in facts.video.get(d.delivery_id, [])]
+    return (min(s.start_ms for s in stats), max(s.end_ms for s in stats)) if stats else None
+
+
 def placement_rules(facts: CaseFacts) -> dict[str, str]:
     """ad_id -> signed creative rule text from its current limit."""
     out: dict[str, str] = {}
     for (_sid, ad_id), lim in facts.limits.items():
-        if lim.current and lim.note and lim.note.cls == LimitClass.CREATIVE_RULE:
+        if lim.current and lim.note and (lim.note.cls == LimitClass.CREATIVE_RULE or _HANDOFF.search(lim.current.reason)):
             out[ad_id] = lim.current.reason
     return out
 
 
-def static_verdict(rule: str, ad: Ad) -> bool | None:
+def static_verdict(rule: str, ad: Ad, window: tuple[int, int] | None = None) -> bool | None:
     """True/False when the catalog alone decides the rule, else None (needs inspection)."""
     low = rule.lower()
+    longest = _MAX_SECONDS.search(rule)
+    if longest and window and window[1] - window[0] > 1000 * int(longest.group(1)):
+        return False
     if "caption-only" in low or "no attached image or video" in low:
         return not ad.media_paths
+    if not ad.media_paths and re.search(r"video|artwork|picture|card must|in the cut", low):
+        return False
     if "exactly one image" in low and (len(ad.media_paths) != 1 or ad.media_paths[0].lower().endswith(".mp4")):
         return False
     if "stand-alone tile cannot" in low and len(ad.media_paths) < 2:
@@ -67,10 +83,14 @@ def creative_gates(facts: CaseFacts, sheet: ConstraintSheet, verdicts: dict[str,
         ad = facts.ads.get(ad_id)
         if ad is None:
             continue
-        ok = static_verdict(rule, ad)
+        ok = static_verdict(rule, ad, played_window(facts, ad_id))
         why = "catalog"
-        if ok is None and verdicts.get(ad_id, {}).get("complies") in ("yes", "no"):
-            ok, why = verdicts[ad_id]["complies"] == "yes", "visual check: " + verdicts[ad_id].get("evidence", "")[:120]
+        said = verdicts.get(ad_id, {}).get("complies")
+        if ok is None and said:
+            # a check that ran but could not confirm the rule does not clear a signed placement
+            ok, why = said == "yes", ("visual check: " + verdicts[ad_id].get("evidence", "")[:120]).rstrip(": ")
+            if said == "unclear":
+                why = "visual check could not confirm it"
         if ok is None:
             notes.append(f"{ad_id}: the signed placement rule needs a visual check that was not run")
         else:
@@ -139,7 +159,7 @@ def recommendations(facts: CaseFacts, sheet: ConstraintSheet, funded: list[str],
             })
     for ad_id, rule in placement_rules(facts).items():
         if ad_id in funded:
-            sentences = [s for s in re.split(r"(?<=\.)\s+", rule) if re.search(r"keep|show|must|use", s, re.I)]
+            sentences = [s for s in re.split(r"(?<=\.)\s+", rule) if re.search(r"\b(keep|show|must|use|start)\b", s, re.I)]
             if sentences:
                 limit_id = next(lim.limit_id for (_s, a), lim in facts.limits.items() if a == ad_id and lim.current)
                 out.append({"ad_variant_id": ad_id, "element": "placement sign-off", "proposed_change": sentences[-1],
@@ -163,12 +183,40 @@ def recommendations(facts: CaseFacts, sheet: ConstraintSheet, funded: list[str],
                       f"{lose.outcomes} for {fmt_usd(lose.spend_usd)}, at {fmt_pct(win.rate)} on the limit metric.",
             "source_id": c.comparison_id,
         })
+    if sheet.asks.new_creative_brief and (brief := _new_brief(facts, order, descriptions)):
+        out.insert(0, brief)
     if not out:
-        out = _fallback_advice(facts, order, funded)
+        out = _fallback_advice(facts, order, funded, sheet.asks.proposed_test)
     return out[:4]
 
 
-def _fallback_advice(facts: CaseFacts, order: list[str], funded: list[str]) -> list[dict]:
+def _new_brief(facts: CaseFacts, order: list[str], descriptions: dict[str, dict]) -> dict | None:
+    """Brief for a new creative: scene, headline and button taken from the strongest ad (funded first)."""
+    for ad_id in order:
+        ad = facts.ads.get(ad_id)
+        if ad is None or not ad.first_line:
+            continue
+        rows = [r for r in facts.rows if r.ad_id == ad_id and r.outcomes and r.spend_usd]
+        if not rows:
+            continue
+        best = max(rows, key=lambda r: r.outcomes / r.spend_usd)  # type: ignore[operator]
+        seen = descriptions.get(ad_id, {})
+        scene = (seen.get("scene") or "").strip().rstrip(".")
+        picture = f"Scene: {scene}." if scene else (
+            f"Scene: reuse the product view of {ad.media_paths[0].rsplit('/', 1)[-1]}." if ad.media_paths
+            else "Scene: show the product named in the headline.")
+        button = f' Call to action: "{ad.cta}".' if ad.cta else ""
+        return {
+            "ad_variant_id": ad_id, "element": "new creative brief", "reference": ad.first_line,
+            "proposed_change": f'{picture} Headline: "{ad.first_line}".{button} Test it against {ad_id} before funding it.',
+            "reason": f"Built on {ad_id}, which recorded {best.outcomes} qualifying outcomes for {fmt_usd(best.spend_usd)}. "
+                      "This is recorded performance, not proof that one element caused it.",
+            "source_id": ad_id,
+        }
+    return None
+
+
+def _fallback_advice(facts: CaseFacts, order: list[str], funded: list[str], wants_test: bool) -> list[dict]:
     """No proven creative change: say so, and name exactly what to keep, from the test record or the ad copy."""
     for c in facts.comparisons:
         if not (c.visible and len(c.arms) == 2):
@@ -197,6 +245,13 @@ def _fallback_advice(facts: CaseFacts, order: list[str], funded: list[str]) -> l
         ad = facts.ads.get(ad_id)
         if ad is None or not ad.first_line:
             continue
+        if wants_test:
+            sentences = [s.strip() for s in re.split(r"(?<=[.!?])\s+|\n+", ad.ad_copy or "") if s.strip()]
+            line = sentences[1] if len(sentences) > 1 else ad.first_line
+            return [{"ad_variant_id": ad_id, "element": "primary copy",
+                     "proposed_change": "Test one new version of this sentence; keep the image, button and audience unchanged.",
+                     "reference": line, "reason": "No completed test has isolated a copy change for this ad yet.",
+                     "source_id": ad_id}]
         status = "the funded results come from this version" if ad_id in funded else "no completed test credits a change"
         return [{"ad_variant_id": ad_id, "element": "opening line", "proposed_change": "Keep this opening line unchanged.",
                  "reference": ad.first_line, "reason": f"Keep it because {status}; test any new line separately.",

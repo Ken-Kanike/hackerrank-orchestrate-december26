@@ -35,12 +35,21 @@ HEADER = ["case_id", "allocations_json", "unallocated_budget_usd", "decision_met
 _ID = re.compile(r"\b[a-z]+(?:-[a-z]+)?_\d+\b")
 
 
+def _media(row: sqlite3.Row) -> list[str]:
+    for name in row.keys():  # noqa: SIM118 - sqlite3.Row has no __contains__ for names
+        if "media" in name.lower():
+            return [row[name]]
+    return [""]
+
+
 class Data:
     def __init__(self) -> None:
         self.con = sqlite3.connect("file::memory:", uri=True)
         self.con.row_factory = sqlite3.Row
         for i, t in enumerate(TABLES):
             self.con.execute(f"ATTACH DATABASE ? AS d{i}", ((DATA / f"{t}.sqlite").resolve().as_uri() + "?mode=ro",))
+        store = HERE.parent / "app" / "creative" / "verdicts.json"
+        self.verdicts = list(json.loads(store.read_text(encoding="utf-8"))["rules"].values()) if store.is_file() else []
         self.requests: dict[str, dict] = {}
         for name in ("marketing_requests.csv", "sample_marketing_requests.csv"):
             with (DATA / name).open(encoding="utf-8", newline="") as fh:
@@ -63,6 +72,40 @@ class Data:
             rows = [r for r in rows if "dashboard" not in (r["measurement_definition"] or "").lower()] or rows
         return rows[0] if rows else None
 
+    def played_ms(self, scope: str, ad: str) -> int | None:
+        row = self.q("SELECT MIN(v.segment_start_ms), MAX(v.segment_end_ms) FROM video_segment_metrics v "
+                     "JOIN delivery_report d ON d.delivery_id=v.delivery_id WHERE d.scope_id=? AND d.ad_id=?", scope, ad)
+        return None if not row or row[0][0] is None else row[0][1] - row[0][0]
+
+    def artwork(self, ad: str, reason: str, played_ms: int | None = None) -> str:
+        """"yes", "no" or "unclear" for a signed creative rule: from the catalog, else the stored two-model check."""
+        low = reason.lower()
+        longest = re.search(r"maximum (\d+)-second", low)
+        if longest and played_ms and played_ms > 1000 * int(longest.group(1)):
+            return "no"
+        media = [r[0] or "" for r in self.q("SELECT * FROM ads WHERE ad_id=?", ad) for r in [_media(r)]]
+        files = [m for m in re.split(r"[;|,\n]", media[0] if media else "") if m.strip()]
+        if "caption-only" in low or "no attached image or video" in low:
+            return "no" if files else "yes"
+        if not files and re.search(r"video|artwork|picture|card must|in the cut", low):
+            return "no"
+        if "exactly one image" in low and (len(files) != 1 or files[0].strip().lower().endswith(".mp4")):
+            return "no"
+        if "stand-alone tile cannot" in low and len(files) < 2:
+            return "no"
+        for v in self.verdicts:
+            if v["ad_id"] == ad and v.get("note") == reason:
+                return v["complies"]
+        return "unclear"
+
+    def signed_rule(self, scope: str, ad: str, as_of: str) -> str | None:
+        rows = self.q("SELECT reason FROM ad_limits WHERE scope_id=? AND ad_id=? AND reported_on<=? AND effective_on<=? "
+                      "ORDER BY effective_on DESC, reported_on DESC LIMIT 1", scope, ad, as_of, as_of)
+        if rows and re.search(r"approved package uses|cleared render|artwork|creative|\bcard\b|\btile\b|image|render|gallery|caption-only|in the video|in the cut",
+                              rows[0][0], re.I):
+            return rows[0][0]
+        return None
+
     def pair(self, req: dict, scope: str, ad: str) -> dict:
         """Spend, outcomes and secondary counts of one (ad, scope) at the cutoff (None = pending or missing)."""
         ds = self.q("SELECT delivery_id, spend_usd FROM delivery_report WHERE scope_id=? AND ad_id=?", scope, ad)
@@ -79,7 +122,7 @@ class Data:
         rows = self.q("SELECT max_spend_usd, reason FROM ad_limits WHERE scope_id=? AND ad_id=? AND reported_on<=? AND "
                       "effective_on<=? ORDER BY effective_on DESC, reported_on DESC, rowid DESC", scope, ad, as_of, as_of)
         for r in rows:
-            if "not approved" not in r["reason"].lower():
+            if "not approved" not in r["reason"].lower() or r["reason"].startswith("Signed trafficking handoff"):
                 return None if r["max_spend_usd"] is None else Decimal(str(r["max_spend_usd"]))
         return None
 
@@ -143,6 +186,16 @@ def check_case(data: Data, row: dict) -> tuple[str, list[str], list[str]]:
         if cap is not None and amt > Decimal(str(cap)):
             fails.append(f"{sid}: {amt} above the scope cap {cap}")
 
+    for a in allocs:
+        sid, ad = a["scope"]["scope_id"], a["ad_variant_id"]
+        rule = data.signed_rule(sid, ad, as_of)
+        if rule:
+            said = data.artwork(ad, rule, data.played_ms(sid, ad))
+            if said == "no":
+                fails.append(f"{ad}@{sid}: funded although the creative breaks its signed rule")
+            elif said != "yes":
+                warns.append(f"{ad} is funded under a signed artwork rule that no check has settled")
+
     # ---- unused money while a qualifying placement still has room
     if unallocated >= 1 and not modeled and not re.search(r"shared cap|Require|audited|pending", q):
         for sid, s in scopes.items():
@@ -151,6 +204,9 @@ def check_case(data: Data, row: dict) -> tuple[str, list[str], list[str]]:
             room = None if s["max_spend_usd"] is None else Decimal(str(s["max_spend_usd"])) - per_scope[sid]
             for ad in sorted({d["ad_id"] for d in deliveries if d["scope_id"] == sid}):
                 p, cap = data.pair(req, sid, ad), data.limit_cap(sid, ad, as_of)
+                rule = data.signed_rule(sid, ad, as_of)
+                if rule and data.artwork(ad, rule, data.played_ms(sid, ad)) != "yes":
+                    continue  # not fundable: the creative breaks or has not cleared its rule
                 if not p["outcomes"] or p["num"] is None or not p["den"]:
                     continue
                 if not meets(p["num"], p["den"], req["secondary_operator"], req["secondary_limit_pct"]):
@@ -245,6 +301,7 @@ def usage_report(run_id: str | None) -> str:
         chain.append(step)
         meta = HERE.parent / "runs" / step / "run.json"
         step = json.loads(meta.read_text(encoding="utf-8")).get("resumed_from") if meta.is_file() else None
+    build = summarize([r for r in rows if not r.get("run_id") and r.get("role") == "vision" and not r.get("cached")])
     rows = [r for r in rows if r.get("run_id") in chain]
     s = summarize(rows)
     lines = ["# Token usage and cost", "", f"Run that produced output.csv: `{run_id}`" + (f" (with rows reused from {', '.join(chain[1:])})" if chain[1:] else "") + ".", ""]
@@ -258,6 +315,11 @@ def usage_report(run_id: str | None) -> str:
         lines += [f"| {m} | {v['provider']} | {v['calls']} | {v['cache_hits']} | {v['input_tokens']} | {v['output_tokens']} | "
                   f"{v['cost_usd']:.4f} |" for m, v in s["by_model"].items()]
         lines += ["", "Cached answers cost nothing on reruns; a cold-cache run costs the totals of the first run."]
+    lines += ["", "## One-time artwork checks", "",
+              "Signed artwork rules were judged once by vision models and stored in `app/creative/verdicts.json`; runs reuse them. "
+              f"That preparation, including reruns during development, made {build['calls']} calls: {build['input_tokens']} "
+              f"input tokens, {build['output_tokens']} output tokens, USD {build['cost_usd']:.4f} at list prices"
+              + (" (unpriced models not included)." if build["has_unpriced_models"] else ".") + " The calls ran on free-tier keys."]
     return "\n".join(lines) + "\n"
 
 
