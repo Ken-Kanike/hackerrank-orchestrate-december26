@@ -1,0 +1,62 @@
+// DOM, API and formatting helpers. All API text goes in as text nodes: ad copy and questions are untrusted.
+const SVG = 'http://www.w3.org/2000/svg';
+
+function build(el, props, kids) {
+  for (const [k, v] of Object.entries(props || {})) {
+    if (v == null || v === false || k === 'value') continue;
+    if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+    else el.setAttribute(k, v === true ? '' : v);
+  }
+  for (const c of kids.flat(Infinity)) if (c != null && c !== false) el.append(c.nodeType ? c : String(c));
+  if (props && props.value != null) el.value = props.value; // after children, so <select> options exist
+  return el;
+}
+export const h = (tag, props, ...kids) => build(document.createElement(tag), props, kids);
+export const s = (tag, props, ...kids) => build(document.createElementNS(SVG, tag), props, kids);
+
+export async function api(path, opts = {}) {
+  const res = await fetch('/api' + path, opts);
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(body.error || `HTTP ${res.status}`);
+  return body;
+}
+
+let timer;
+export function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(timer);
+  timer = setTimeout(() => t.classList.remove('show'), 5000);
+}
+
+export const wsUrl = (path) => `${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/api${path}`;
+export const usd = (n) => n == null ? '–' : '$' + Number(n).toLocaleString('en-US', { maximumFractionDigits: 2 });
+export const int = (n) => Number(n).toLocaleString('en-US');
+export const chip = (text, cls = '') => h('span', { class: 'chip ' + cls }, text);
+export const verdictChip = (v) => v ? chip(v, v === 'PASS' ? 'good' : v === 'WARN' ? 'warn' : 'bad') : chip('not rated');
+export const panel = (title, ...kids) => h('section', { class: 'panel' }, title && h('h2', null, title), ...kids);
+export const head = (title, sub, ...actions) => h('header', { class: 'head' },
+  h('div', null, h('h1', null, title), h('div', { class: 'sub' }, sub)), h('div', { class: 'row' }, actions));
+export const kpi = (label, value, note) => h('div', { class: 'panel kpi' }, h('small', null, label), h('strong', null, value), h('span', null, note));
+export const bar = (label, value, max, text, cls = '') => h('div', { class: 'bar' }, h('span', { class: 'lab', title: label }, label),
+  h('div', { class: 'track' }, h('div', { class: 'fill ' + cls, style: `width:${max > 0 ? Math.min(100, 100 * value / max) : 0}%` })),
+  h('span', { class: 'val' }, text));
+export const table = (cols, rows) => h('div', { class: 'scroll' }, h('table', null,
+  h('thead', null, h('tr', null, cols.map((c) => h('th', null, c)))), h('tbody', null, rows)));
+export const field = (label, control) => h('label', { class: 'field' }, h('span', null, label), control);
+export const option = (v, text = v) => h('option', { value: v }, text);
+
+/** Model mode and admin token, shared by every screen that starts work. */
+export function llmControls() {
+  const mode = h('select', { value: sessionStorage.getItem('mode') || 'off' },
+    option('off', 'Rules only (free)'), option('auto', 'Rules + AI'), option('required', 'AI required'));
+  const token = h('input', { type: 'password', placeholder: 'public server only', autocomplete: 'off', value: sessionStorage.getItem('token') || '' });
+  mode.addEventListener('change', () => sessionStorage.setItem('mode', mode.value));
+  token.addEventListener('input', () => sessionStorage.setItem('token', token.value));
+  return { mode, token, nodes: [field('Engine mode', mode), field('Admin token', token)] };
+}
+export const authHeaders = () => {
+  const t = sessionStorage.getItem('token');
+  return { 'Content-Type': 'application/json', ...(t ? { Authorization: 'Bearer ' + t } : {}) };
+};

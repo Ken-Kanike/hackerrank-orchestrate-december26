@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Allocation Desk — campaign budget agent</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23ff8a1f'/%3E%3Cpath d='M8 23V15m8 8V8m8 15v-11' stroke='%23140d06' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="#/home"><span class="mark"></span>Allocation<b>Desk</b><i>.</i></a>
+  <nav id="nav">
+    <a href="#/home">Home</a>
+    <a href="#/overview">Dashboard</a>
+    <a href="#/cases">Cases</a>
+    <a href="#/workflow">Agent workflow</a>
+    <a href="#/sandbox">Sandbox</a>
+    <a href="#/runs">Batch</a>
+    <a href="#/evaluation">Evaluation</a>
+  </nav>
+  <div class="top-end">
+    <span id="server" class="server"><span class="dot"></span><span>connecting</span></span>
+    <div id="theme" class="seg" role="group" aria-label="Theme">
+      <button type="button" data-theme-choice="dark">Dark</button>
+      <button type="button" data-theme-choice="light">Light</button>
+      <button type="button" data-theme-choice="system">Auto</button>
+    </div>
+  </div>
+</header>
+<main id="view" tabindex="-1"></main>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>

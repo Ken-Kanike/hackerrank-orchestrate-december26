@@ -9,6 +9,9 @@ from pathlib import Path
 
 run_id_var: contextvars.ContextVar[str | None] = contextvars.ContextVar("run_id", default=None)
 
+# Set by the live view to see each model call of one case as it happens.
+listener_var: contextvars.ContextVar[object | None] = contextvars.ContextVar("llm_listener", default=None)
+
 # USD per million tokens (input, output), list prices. Unlisted models report cost as unknown.
 PRICES: dict[str, tuple[float, float]] = {
     "openai/gpt-oss-120b": (0.15, 0.60),
@@ -25,6 +28,9 @@ class UsageLedger:
     def add(self, **rec: object) -> None:
         row = {"ts": datetime.now(UTC).isoformat(timespec="seconds"), "run_id": run_id_var.get(), **rec}
         self.records.append(row)
+        listener = listener_var.get()
+        if callable(listener):
+            listener(row)
         if self.path is not None:
             self.path.parent.mkdir(parents=True, exist_ok=True)
             with self.path.open("a", encoding="utf-8", newline="\n") as fh:

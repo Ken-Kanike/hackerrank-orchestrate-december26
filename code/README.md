@@ -28,6 +28,14 @@ python code/audit/verify.py                  # checks analysis.md claims against
 cd code && python -m pytest -q               # RUN_LIVE=1 adds tests that spend LLM quota
 ```
 
+## Web UI
+
+```
+python code/serve.py                  # http://127.0.0.1:8000
+```
+
+One process serves the API and the UI (no build step). Screens: landing, dashboard, cases, agent workflow (live over WebSocket), sandbox (custom data, CSV/JSON upload), batch runs, evaluation. Design: [DESIGN.md](DESIGN.md). With `--host 0.0.0.0`, set `ADMIN_TOKEN` first, or batch runs and model calls stay disabled. Rules-only single cases and sandbox verdicts stay open, rate limited per client.
+
 ## How a case is solved
 
 request → regex reader + LLM reader → merge (quote, number, ID and wording checks) → evidence at the cutoff →

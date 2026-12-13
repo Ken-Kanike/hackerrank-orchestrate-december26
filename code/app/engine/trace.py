@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+from collections.abc import Callable
 from dataclasses import asdict, dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
@@ -40,15 +41,23 @@ class NodeRun:
 class Trace:
     case_id: str
     records: list[dict[str, Any]] = field(default_factory=list)
+    listener: Callable[[dict[str, Any]], None] | None = None  # live view; never changes the written trace
 
     def event(self, kind: str, **data: Any) -> None:
-        self.records.append({"type": kind, "case_id": self.case_id, "ts": now_iso(), **data})
+        rec = {"type": kind, "case_id": self.case_id, "ts": now_iso(), **data}
+        self.records.append(rec)
+        self.notify(rec)
+
+    def notify(self, rec: dict[str, Any]) -> None:
+        if self.listener is not None:
+            self.listener(rec)
 
     def node(self, run: NodeRun) -> None:
         rec = {"type": "node", "case_id": self.case_id, **asdict(run)}
         if rec.get("error"):
             rec["error"] = mask_secrets(rec["error"])
         self.records.append(rec)
+        self.notify(rec)
 
     def to_jsonl(self) -> str:
         return "".join(json.dumps(r, ensure_ascii=False, default=str) + "\n" for r in self.records)

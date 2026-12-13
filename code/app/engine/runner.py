@@ -13,6 +13,8 @@ import asyncio
 import time
 from typing import Any
 
+from app.logging_setup import node_var
+
 from .context import RunContext
 from .graph import Graph
 from .node import Node
@@ -33,6 +35,9 @@ def _input_digest(inputs: dict[str, Any]) -> str:
 async def _run_node(node: Node, ctx: RunContext, graph: Graph) -> None:
     inputs = {r: ctx.values.get(r) for r in node.requires}
     start, t0 = now_iso(), time.perf_counter()
+    node_var.set(node.name)  # each node runs in its own task, so this does not leak
+    ctx.trace.notify({"type": "node_start", "node": node.name, "kind": node.kind, "ts": start,
+                      "requires": list(node.requires), "provides": node.provides})
     cond = graph.when.get(node.name)
     if cond is not None and not cond(ctx.values):
         ctx.values[node.provides] = None

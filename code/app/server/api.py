@@ -6,9 +6,11 @@ import logging
 import uuid
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 from fastapi import FastAPI, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 
 from app.ai.llm import LLMClient
 from app.config import Settings, get_settings
@@ -18,7 +20,7 @@ from app.runs.manager import RunManager
 from app.workflows.default import build_default_graph
 
 from . import errors
-from .routes import cases, meta, runs
+from .routes import cases, live, meta, runs
 from .security import RateLimiter
 
 log = logging.getLogger(__name__)
@@ -67,8 +69,17 @@ def create_app(settings: Settings | None = None, local_writes: bool = False) -> 
         finally:
             request_id_var.reset(token)
         response.headers["x-request-id"] = rid
+        response.headers["x-content-type-options"] = "nosniff"
+        if not request.url.path.startswith(("/api", "/docs", "/redoc", "/openapi")):
+            response.headers["content-security-policy"] = ("default-src 'self'; img-src 'self' data:; "
+                                                           "style-src 'self' 'unsafe-inline'; frame-ancestors 'none'")
+            response.headers["cache-control"] = "no-cache"
         return response
 
     for r in (meta.router, cases.router, runs.router):
         app.include_router(r, prefix="/api")
+    app.include_router(live.router, prefix="/api")
+    web = Path(__file__).resolve().parents[1] / "web"
+    if web.is_dir():
+        app.mount("/", StaticFiles(directory=web, html=True), name="web")
     return app
