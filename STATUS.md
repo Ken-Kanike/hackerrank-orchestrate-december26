@@ -9,6 +9,8 @@ Backend and frontend complete and tested. Run: `code\.venv\Scripts\python code\s
 - [x] Agent console: chip board, task, activity, inspector, validation and approval, batch, own data
 - [x] Analytics (8 charts), Cases, Campaigns, Experiments, Evaluation
 - [x] Tests and browser pass with no console errors
+- [x] Home page scroll effects, hero motion, restyled sidebar
+- [x] README, report, reports and plan checklist finalised
 - [ ] Your review
 
 ## Later

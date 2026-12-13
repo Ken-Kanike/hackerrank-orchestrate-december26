@@ -293,7 +293,30 @@ def check_case(data: Data, row: dict) -> tuple[str, list[str], list[str]]:
     return ("FAIL" if fails else "WARN" if warns else "PASS"), fails, warns
 
 
-def usage_report(run_id: str | None) -> str:
+def reason(row: dict) -> str:
+    """What the checks covered for this row, in one line."""
+    allocs, comps = json.loads(row["allocations_json"]), json.loads(row["comparisons_json"])
+    spent = sum((Decimal(str(a["allocation_usd"])) for a in allocs), Decimal(0))
+    done = sum(c["status"] == "analyzed" for c in comps)
+    return (f"{len(allocs)} funded (USD {spent}), USD {Decimal(row['unallocated_budget_usd'])} held; "
+            f"{len(json.loads(row['decision_metrics_json']))} metric rows recomputed; {done} test(s) analyzed, "
+            f"{len(comps) - done} proposed; {len(json.loads(row['evidence_refs_json']))} sources verified")
+
+
+def steps(case_id: str) -> str:
+    """The relevant steps from the agent's trace: question family, allocation method, gates, any step not ok."""
+    path = HERE.parent / "traces" / f"{case_id}.jsonl"
+    if not path.is_file():
+        return "no trace"
+    nodes = {e["node"]: e for e in map(json.loads, path.read_text(encoding="utf-8").splitlines()) if e["type"] == "node"}
+    family = (nodes.get("family_router", {}).get("output") or {}).get("family", "?")
+    policy = nodes.get("policy", {}).get("output") or {}
+    bad = [f"{n}:{e['status']}" for n, e in nodes.items() if e["status"] != "ok"]
+    return (f"{family}, {policy.get('mode', '?')}, {len(policy.get('gates') or {})} placements gated, "
+            f"{len(nodes) - len(bad)}/{len(nodes)} steps ok" + (f" ({', '.join(bad)})" if bad else ""))
+
+
+def usage_report(run_id: str | None, requests: int) -> str:
     ledger = HERE.parent / ".cache" / "usage.jsonl"
     rows = [json.loads(x) for x in ledger.read_text(encoding="utf-8").splitlines()] if ledger.is_file() else []
     chain, step = [], run_id
@@ -305,12 +328,17 @@ def usage_report(run_id: str | None) -> str:
     rows = [r for r in rows if r.get("run_id") in chain]
     s = summarize(rows)
     lines = ["# Token usage and cost", "", f"Run that produced output.csv: `{run_id}`" + (f" (with rows reused from {', '.join(chain[1:])})" if chain[1:] else "") + ".", ""]
+    tokens = s["input_tokens"] + s["output_tokens"]
+    lines += [f"- Requests in the run: {requests}",
+              f"- Model calls: {s['calls']} ({s['cache_hits']} answers served from the disk cache)",
+              f"- Input tokens: {s['input_tokens']}; output tokens: {s['output_tokens']}; total: {tokens}",
+              f"- Average tokens per request: {tokens / requests:.2f}",
+              f"- Estimated total cost: USD {s['cost_usd']:.4f}; per request: USD {s['cost_usd'] / requests:.6f}", ""]
     if not rows:
         lines += ["This run made **no model calls** (LLM_MODE=off): 0 input tokens, 0 output tokens, USD 0."]
     else:
-        lines += [f"Total: {s['calls']} calls, {s['cache_hits']} cache hits, {s['input_tokens']} input tokens, "
-                  f"{s['output_tokens']} output tokens, USD {s['cost_usd']:.4f} at list prices"
-                  + (" (some models have no listed price and are not included)." if s["has_unpriced_models"] else "."), "",
+        lines += ["Per model, at list prices"
+                  + (" (some models have no listed price and are not included):" if s["has_unpriced_models"] else ":"), "",
                   "| Model | Provider | Calls | Cache hits | Input | Output | USD |", "| --- | --- | --- | --- | --- | --- | --- |"]
         lines += [f"| {m} | {v['provider']} | {v['calls']} | {v['cache_hits']} | {v['input_tokens']} | {v['output_tokens']} | "
                   f"{v['cost_usd']:.4f} |" for m, v in s["by_model"].items()]
@@ -362,10 +390,17 @@ def main() -> int:
              f"**{tally['PASS']} PASS, {tally['WARN']} WARN, {tally['FAIL']} FAIL** of {len(results)}. Run: `{run_id}`.", "",
              "## Recurring findings", "", "| Count | Finding |", "| --- | --- |"]
     lines += [f"| {n} | {k.replace('|', '/')} |" for k, n in kinds.most_common(20)]
-    lines += ["", "## Verdicts", "", "| Case | Verdict | Findings |", "| --- | --- | --- |"]
-    lines += [f"| {c} | {v} | {'; '.join(f + w).replace('|', '/') or '-'} |" for c, v, f, w in results]
+    by_id = {r["case_id"]: r for r in rows}
+    lines += ["", "## Verdicts", "",
+              "Agent steps, in order: load request and brief, route the question family, read constraints (rules and model),",
+              "gather evidence at the cutoff, check creatives, apply gates and allocate, build comparisons, creative advice,",
+              "evidence and rationale, validate. Full trace per case: `traces/<case_id>.jsonl`.", "",
+              "A PASS means every check above held. WARN and FAIL name the finding.", "",
+              "| Case | Verdict | Reason | Agent steps |", "| --- | --- | --- | --- |"]
+    lines += [f"| {c} | {v} | {(('; '.join(f + w) + '. ') if f or w else '') + reason(by_id[c])} | {steps(c)} |".replace("\n", " ")
+              for c, v, f, w in results]
     (HERE / "evaluation.md").write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
-    (HERE / "usage_report.md").write_text(usage_report(run_id), encoding="utf-8", newline="\n")
+    (HERE / "usage_report.md").write_text(usage_report(run_id, len(rows)), encoding="utf-8", newline="\n")
     print(f"evaluation: {dict(tally)}")
     for k, n in kinds.most_common(10):
         print(f"  {n:4d}  {k}")

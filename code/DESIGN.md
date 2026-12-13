@@ -31,4 +31,4 @@ The problem statement requires no UI. Each screen maps to a part of it.
 
 ## Third-party pieces
 
-ECharts (Apache-2.0), Lucide (ISC), Spline runtime, Manrope (OFL), all served from `vendor/`. The landing page hero is the rendered image of an Eternal ARC Spline 2D frame (`vendor/arc.jpg`); a cursor glow and a press-to-green tint are CSS overlays. `web/motion.js` warps that image in WebGL to reproduce the ring and light motion of the frame. A 3D scene URL in `web/scene.js` would replace it. No React, shadcn or 21st.dev code is included.
+ECharts (Apache-2.0), Lucide (ISC), Spline runtime, Manrope (OFL), all served from `vendor/`. The landing page hero is the rendered image of an Eternal ARC Spline 2D frame (`vendor/arc.jpg`); a cursor glow and a press-to-green tint are CSS overlays. `web/motion.js` warps that image in WebGL to reproduce the ring and light motion of the frame. `web/reveal.js` adds the scroll entrances and counters below the hero. A 3D scene URL in `web/scene.js` would replace it. No React, shadcn or 21st.dev code is included.

@@ -2,6 +2,7 @@
 import { h, icon, usd, int, table, verdictChip } from './ui.js';
 import { SCENE_URL } from './scene.js';
 import { animate } from './motion.js';
+import { reveal } from './reveal.js';
 
 const FEATURES = [
   ['FileSearch', 'Retrieve', 'The client brief, the placements it may use, and every report dated on or before the cutoff.', '#/campaigns'],
@@ -79,6 +80,6 @@ export async function home(get) {
       h('a', { class: 'bracket', href: '#/console' }, 'Give the agent a task')),
     h('button', { type: 'button', class: 'explore', onclick: down }, 'Explore the work ↓'),
     h('button', { type: 'button', class: 'orb', 'aria-label': 'Scroll down', onclick: down }));
-  let stop = () => {};
-  return { nodes: [hero, below], start: () => { stop = scene(hero, stage); }, stop: () => stop() };
+  let stop = () => {}, unreveal = () => {};
+  return { nodes: [hero, below], start: () => { stop = scene(hero, stage); unreveal = reveal(below); }, stop: () => { stop(); unreveal(); } };
 }

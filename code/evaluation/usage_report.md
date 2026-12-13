@@ -1,8 +1,14 @@
 # Token usage and cost
 
-Run that produced output.csv: `run_20261213T081830_039eba`.
+Run that produced output.csv: `run_20261213T100735_a52bab`.
 
-Total: 0 calls, 1 cache hits, 0 input tokens, 0 output tokens, USD 0.0000 at list prices.
+- Requests in the run: 500
+- Model calls: 0 (1 answers served from the disk cache)
+- Input tokens: 0; output tokens: 0; total: 0
+- Average tokens per request: 0.00
+- Estimated total cost: USD 0.0000; per request: USD 0.000000
+
+Per model, at list prices:
 
 | Model | Provider | Calls | Cache hits | Input | Output | USD |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -12,4 +18,4 @@ Cached answers cost nothing on reruns; a cold-cache run costs the totals of the 
 
 ## One-time artwork checks
 
-Signed artwork rules were judged once by vision models and stored in `app/creative/verdicts.json`; runs reuse them. That preparation, including reruns during development, made 244 calls: 767638 input tokens, 204597 output tokens, USD 0.1546 at list prices (unpriced models not included). The calls ran on free-tier keys.
+Signed artwork rules were judged once by vision models and stored in `app/creative/verdicts.json`; runs reuse them. That preparation, including reruns during development, made 261 calls: 815933 input tokens, 210049 output tokens, USD 0.1546 at list prices (unpriced models not included). The calls ran on free-tier keys.

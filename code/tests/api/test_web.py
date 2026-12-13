@@ -42,7 +42,7 @@ def test_ui_and_published(client):
     page = client.get("/")
     assert page.status_code == 200 and "Allocation" in page.text
     assert "default-src 'self'" in page.headers["content-security-policy"]
-    for name in ("app.js", "ui.js", "engine.js", "record.js", "hub.js", "home.js", "files.js", "pages.js", "charts.js", "scene.js", "motion.js", "styles.css",
+    for name in ("app.js", "ui.js", "engine.js", "record.js", "hub.js", "home.js", "files.js", "pages.js", "charts.js", "scene.js", "motion.js", "reveal.js", "styles.css",
                  "vendor/echarts.js", "vendor/lucide.js", "vendor/spline/runtime.js", "vendor/arc.jpg"):
         assert client.get(f"/{name}").status_code == 200
     items = client.get("/api/published").json()["items"]

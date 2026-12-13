@@ -42,6 +42,12 @@ class RunNotFound(KeyError):
     pass
 
 
+def _git_sha() -> str | None:
+    from app.server.routes.meta import _git_sha as read_sha
+
+    return read_sha()
+
+
 def _now() -> str:
     return datetime.now(UTC).isoformat(timespec="seconds")
 
@@ -55,7 +61,7 @@ def manifest(settings: Any, run: Any) -> dict[str, Any]:
     inputs = {p.name: digest(p) for p in sorted(data.glob("*")) if p.suffix in (".sqlite", ".csv")}
     store = Path(__file__).resolve().parents[1] / "creative" / "verdicts.json"
     return {"run_id": run.run_id, "inputs": inputs, "verdicts_sha256": digest(store) if store.is_file() else None,
-            "settings": settings.public_dict()}
+            "git_sha": _git_sha(), "settings": settings.public_dict()}
 
 
 @dataclass
@@ -214,7 +220,18 @@ class RunManager:
             run.errors["__run__"] = f"{type(e).__name__}: {e}"
         finally:
             run.finished_at = _now()
+            self._record_outcome(run)
             self._publish(run, {"event": "finished", **run.summary()})
+
+    def _record_outcome(self, run: Run) -> None:
+        """Final state in run.json, and the hash of the CSV a finished run renders in manifest.json."""
+        (run.dir / "run.json").write_text(json.dumps({k: v for k, v in run.summary().items() if k != "counts"}, indent=2),
+                                          encoding="utf-8")
+        if run.status == "done":
+            path = run.dir / "manifest.json"
+            data = json.loads(path.read_text(encoding="utf-8"))
+            data["output_sha256"] = hashlib.sha256(self.csv_text(run.run_id).encode()).hexdigest()
+            path.write_text(json.dumps(data, indent=2), encoding="utf-8")
 
     def _export_traces(self, run: Run) -> None:
         """Scored traces for code.zip: code/traces/<case_id>.jsonl, from the run that made output.csv."""

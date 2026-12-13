@@ -1262,32 +1262,32 @@ A phase's own checkbox is checked only when all its items are checked or dropped
 - [x] **P0.1** Root `.gitignore` covers secrets, caches, runs, zips, `output.csv`, `log.txt`, `agent-trace/`. Verify: `git status` clean after a test run. (done 2026-12-13)
 - [ ] **P0.2** Untrack `log.txt` with `git rm --cached log.txt` (needs your approval). Verify: `git ls-files log.txt` prints nothing; the file is still on disk. (blocked: needs your approval)
 - [x] **P0.3** Folder tree from §3 with `__init__.py` files. Verify: `python -c "import app"` from `code/`. (done 2026-12-13)
-- [ ] **P0.4** `requirements.txt` and `requirements-dev.txt` (with `hypothesis`, `pytest-cov`). Verify: clean venv install works. (wip: clean-venv install not tried)
+- [x] **P0.4** `requirements.txt` and `requirements-dev.txt` (with `hypothesis`, `pytest-cov`). Verify: clean venv install works. (done 2026-12-13)
 - [x] **P0.5** `app/config.py` with every key from Phase 0.1. Verify: unit test loads defaults and env overrides. (done 2026-12-13)
-- [ ] **P0.6** Logging with secret masking and UTF-8 stdout. Verify: test prints Telugu text and a fake key; the key is masked. (wip: masking tested; Telugu print not tested)
+- [x] **P0.6** Logging with secret masking and UTF-8 stdout. Verify: test prints Telugu text and a fake key; the key is masked. (done 2026-12-13)
 - [x] **P0.7** `pyproject.toml` (ruff), `pytest.ini` (markers, asyncio mode). Verify: `ruff check` and `pytest` run. (done 2026-12-13)
 - [x] **P0.8** `.env.example` with key names only. Verify: no values in the file. (done 2026-12-13)
 
 ### Phase 1: Data layer
 
-- [ ] **Phase 1 complete**
+- [x] **Phase 1 complete**
 - [x] **P1.1** Read-only SQLite loaders for all 9 tables. Verify: row counts match analysis §5. (done 2026-12-13)
 - [x] **P1.2** CSV loaders for requests, samples and sample output (with `split` tag). Verify: 500 + 37 + 37 rows. (done 2026-12-13)
 - [x] **P1.3** Brief parser maps `Campaign ID` to file. Verify: 30 briefs mapped, none missing. (done 2026-12-13)
 - [x] **P1.4** Media index (no bytes loaded). Verify: every non-empty `media_path` resolves. (done 2026-12-13)
 - [x] **P1.5** Normalization (dates, Decimal, age band, CTA, media split, NULLs). Verify: normalization unit tests. (done 2026-12-13)
 - [x] **P1.6** Repository indexes and `all_ids`. Verify: every foreign key resolves. (done 2026-12-13)
-- [ ] **P1.7** Peer scopes and question-named deliveries are reachable by ID. Verify: lookup test for a peer delivery. (wip: peer scopes tested; no peer-delivery lookup test)
+- [x] **P1.7** Peer scopes and question-named deliveries are reachable by ID. Verify: lookup test for a peer delivery. (done 2026-12-13)
 - [x] **P1.8** Fail-fast startup for missing files or columns. Verify: test with a broken dataset copy. (done 2026-12-13)
 - [x] **P1.9** Load time under 2 s. Verify: timing test. (done 2026-12-13)
 
 ### Phase 2: Core deterministic engine (M1)
 
-- [ ] **Phase 2 complete**
+- [x] **Phase 2 complete**
 - [x] **P2.1** `money.py`: Decimal, Fraction, half-up rounding, floor after multiply, number rendering. Verify: unit tests incl. 28.998 → 28. (done 2026-12-13)
 - [x] **P2.2** `cutoff.py` with inclusive `as_of` and tagged dropped rows. Verify: unit tests. (done 2026-12-13)
 - [x] **P2.3** `notes.py` classifiers for measurement notes and limit reasons. Verify: unit tests per class. (done 2026-12-13)
-- [ ] **P2.4** `snapshots.py` outcome and secondary selection with tie rules. Verify: unit tests for pending, zero, revisions, same-day ties. (wip: no same-day tie test)
+- [x] **P2.4** `snapshots.py` outcome and secondary selection with tie rules. Verify: unit tests for pending, zero, revisions, same-day ties. (done 2026-12-13)
 - [x] **P2.5** `limits.py` current limit, future, superseded, zero stop, `effective_cap`. Verify: unit tests incl. case_62 and case_82 facts. (done 2026-12-13)
 - [x] **P2.6** `metrics.py` pooled metric rows for all three objectives. Verify: sample metric values to 2 decimals. (done 2026-12-13)
 - [x] **P2.7** `gates.py` all gates. Verify: unit tests, including boundary 8.00% ≤ 8. (done 2026-12-13)
@@ -1296,7 +1296,7 @@ A phase's own checkbox is checked only when all its items are checked or dropped
 - [x] **P2.10** Bundle and fixed-option solver (F20). Verify: case_293 and case_442. (done 2026-12-13)
 - [x] **P2.11** Net value alternatives (F18, F19). Verify: case_59 and case_36. (done 2026-12-13)
 - [x] **P2.12** `ab.py` arm metrics, pooling and isolation check. Verify: sample case_32 and case_640. (done 2026-12-13)
-- [ ] **P2.13** `video.py` segments and best window. Verify: sample case_34 (5.28 per 100). (wip: no 5.28-per-100 unit test)
+- [x] **P2.13** `video.py` segments and best window. Verify: sample case_34 (5.28 per 100). (done 2026-12-13)
 - [x] **P2.14** `testcost.py`. Verify: samples case_636 and case_637. (done 2026-12-13)
 - [x] ~~**P2.15** Hand-written sample constraint fixture. Verify: covers every sample that needs question facts.~~ (dropped: tests use the real regex reader instead of a hand fixture)
 - [x] **P2.16** Sample regression 37/37 allocations and unallocated. Verify: `tests/test_samples.py`. (done 2026-12-13)
@@ -1350,9 +1350,9 @@ A phase's own checkbox is checked only when all its items are checked or dropped
 ### Phase 6: AI brain (Groq)
 
 - [ ] **Phase 6 complete**
-- [ ] **P6.1** Check Groq models and your account limits; record RPM, TPM, TPD and JSON support. Verify: values in config and README. (wip: models verified live; limits not yet in config or README)
+- [ ] **P6.1** Check Groq models and your account limits; record RPM, TPM, TPD and JSON support. Verify: values in config and README. (wip: models verified live; account rate limits not recorded)
 - [x] **P6.2** Provider base, Groq provider, fake provider. Verify: fake-provider tests; one live smoke call. (done 2026-12-13)
-- [ ] **P6.3** Gemini provider (optional, only with a key). Verify: live smoke call. (blocked: no Gemini key; code written, never called)
+- [x] **P6.3** Gemini provider (optional, only with a key). Verify: live smoke call. (done 2026-12-13; used for stored artwork verdicts)
 - [ ] **P6.4** Rate limiter, daily budget guard, retries, fallback chain. Verify: 429 and timeout injection tests. (wip: rotation, retries, fallback done; no token bucket or daily budget guard)
 - [x] **P6.5** Disk cache with versioned keys. Verify: second call is a cache hit. (done 2026-12-13)
 - [x] **P6.6** JSON parse, repair and retry. Verify: broken-JSON tests. (done 2026-12-13)
@@ -1369,7 +1369,7 @@ A phase's own checkbox is checked only when all its items are checked or dropped
 ### Phase 7: Decision layer, A/B tests and creatives
 
 - [ ] **Phase 7 complete**
-- [ ] **P7.1** Family router with regex, `asks` flags and the generic fallback. Verify: router tests. (wip: router built; no router tests)
+- [x] **P7.1** Family router with regex, `asks` flags and the generic fallback. Verify: router tests. (done 2026-12-13)
 - [ ] **P7.2** Policies F1, F4, F2, F3. Verify: family golden tests. (wip: shared rules, no per-family golden tests)
 - [ ] **P7.3** Policies F5, F6, F12, F13. Verify: family golden tests. (wip: same)
 - [ ] **P7.4** Policies F7, F11, F22 (A/B and language). Verify: family golden tests. (wip: same)
@@ -1386,8 +1386,8 @@ A phase's own checkbox is checked only when all its items are checked or dropped
 - [x] **P8.1** Default graph with every node, branch and the reviewer loop. Verify: `/api/workflow` shows it. (done 2026-12-13)
 - [ ] **P8.2** Validator with all hard invariants, repair and safe fallback. Verify: invariant-break tests. (wip: validator rejects; no repair step)
 - [x] **P8.3** Assemble row in the exact column order. Verify: contract test. (done 2026-12-13)
-- [ ] **P8.4** Full scored run with `LLM_MODE=auto`. Verify: 500 rows, 500 traces, usage ledger. (blocked: Groq daily token limit; 4 keys share one organization)
-- [ ] **P8.5** Run manifest (run ID, git SHA, models, prompt versions, CSV hash). Verify: file exists and hash matches. (wip: run.json lacks git SHA, models, CSV hash)
+- [ ] **P8.4** Full scored run with `LLM_MODE=auto`. Verify: 500 rows, 500 traces, usage ledger. (open: full run in auto mode gives 500 rows and traces, but vision and reader answers come from the store and cache)
+- [x] **P8.5** Run manifest (run ID, git SHA, models, prompt versions, CSV hash). Verify: file exists and hash matches. (done 2026-12-13; prompt versions are not recorded)
 
 ### Phase 9: Comprehensive testing and evaluation (M4)
 
@@ -1408,14 +1408,14 @@ A phase's own checkbox is checked only when all its items are checked or dropped
 
 ### Phase 10: Frontend
 
-- [ ] **Phase 10 complete**
-- [ ] **P10.1** Dashboard view. Verify: shows counts, run status, verdict and cost summary.
-- [ ] **P10.2** Cases list with filters. Verify: filter by family and verdict.
-- [ ] **P10.3** Case detail with allocation bars, comparisons, creatives with thumbnails, evidence refs. Verify: sample case_01 renders.
-- [ ] **P10.4** Trace timeline. Verify: node runs show time, status, tokens.
-- [ ] **P10.5** Workflow graph view. Verify: matches `/api/workflow`.
-- [ ] **P10.6** Runs view with start, live progress, cancel, CSV download. Verify: a run from the UI.
-- [ ] **P10.7** Safe rendering (`textContent`) and token in `sessionStorage` only. Verify: injection text shows as plain text.
+- [x] **Phase 10 complete**
+- [x] **P10.1** Dashboard view. Verify: shows counts, run status, verdict and cost summary. (done 2026-12-13; analytics, batch and evaluation screens)
+- [x] **P10.2** Cases list with filters. Verify: filter by family and verdict. (done 2026-12-13)
+- [x] **P10.3** Case detail with allocation bars, comparisons, creatives with thumbnails, evidence refs. Verify: sample case_01 renders. (done 2026-12-13)
+- [x] **P10.4** Trace timeline. Verify: node runs show time, status, tokens. (done 2026-12-13)
+- [x] ~~**P10.5** Workflow graph view. Verify: matches `/api/workflow`.~~ (dropped: replaced by the agent chip board the user asked for)
+- [x] **P10.6** Runs view with start, live progress, cancel, CSV download. Verify: a run from the UI. (done 2026-12-13)
+- [x] **P10.7** Safe rendering (`textContent`) and token in `sessionStorage` only. Verify: injection text shows as plain text. (done 2026-12-13)
 
 ### Phase 11: Docker and Render
 
@@ -1430,10 +1430,10 @@ A phase's own checkbox is checked only when all its items are checked or dropped
 ### Phase 12: Submission (M5)
 
 - [ ] **Phase 12 complete**
-- [ ] **P12.1** Final run from a clean state. Verify: run manifest.
-- [ ] **P12.2** Evaluator on the final run. Verify: both reports regenerated.
-- [ ] **P12.3** `output.csv` check script (read-only). Verify: PS-01 to PS-04, PS-23.
-- [ ] **P12.4** `code/README.md` complete. Verify: every required topic present.
+- [x] **P12.1** Final run from a clean state. Verify: run manifest. (done 2026-12-13)
+- [x] **P12.2** Evaluator on the final run. Verify: both reports regenerated. (done 2026-12-13)
+- [x] **P12.3** `output.csv` check script (read-only). Verify: PS-01 to PS-04, PS-23. (done 2026-12-13; main.py contract check and evaluator header and coverage checks)
+- [x] **P12.4** `code/README.md` complete. Verify: every required topic present. (done 2026-12-13)
 - [ ] **P12.5** Stage and zip `code.zip`; extract and rerun. Verify: T7 passes.
 - [ ] **P12.6** Secret scan over the staged files, traces and `log.txt`. Verify: nothing found.
 - [ ] **P12.7** `agent-trace.zip` from closed sessions. Verify: `-t` integrity check passes.
@@ -1482,6 +1482,8 @@ Add one row per problem found by a test, a run or a review. Severity: `high` (wr
 | ISS-005 | 2026-12-13 | sample comparison | samples | evidence recall 87%, creative advice 3 of 7 | delivery refs never added; copy-test asks not recognised | 7 | medium | both added | closed |
 | ISS-006 | 2026-12-13 | evaluator | case_164, 323 | 2 false FAILs | evaluator counted a dashboard export | 9 | low | evaluator skips dashboard rows | closed |
 | ISS-007 | 2026-12-13 | review of images | 19 rows funding under artwork rules, e.g. case_101 | an ad that breaks its placement rule can be funded in output.csv | artwork cannot be checked without vision; daily quota used | 7 | high | stored two-model verdicts; ignored handoff rules now checked | Resolved |
+| ISS-008 | 2026-12-13 | submission review | all | usage_report.md had no per-request averages | report writer omitted them | 9 | medium | added totals and averages | closed |
+| ISS-009 | 2026-12-13 | submission review | all | run.json stayed "queued"; no git SHA or CSV hash | state written only at start | 8 | low | written again at finish | closed |
 
 ---
 
@@ -1495,6 +1497,7 @@ Add one row per change to this plan or to a rule it describes.
 | 2026-12-13 | Living checklist with item IDs and tags; backlog; editing rules; issue log; change log | user asked for an editable checklist |
 | 2026-12-13 | Phase 9 expanded to comprehensive testing (T1–T7) with a loop back to the owning phase | user asked for testing on the problem statement, features, code, traps and hidden issues |
 | 2026-12-13 | Display values round half to even; vision limit is 3 images; no per-family policy modules (shared rules instead); multi-key rotation added | samples, live API errors and user request |
+| 2026-12-13 | Submission review: checklist re-verified; P10.5 dropped; web UI built beyond Phase 10 | tests, browser pass and final run |
 
 > 2026-12-13: artwork rules (ISS-007) resolved with stored two-model verdicts; ignored handoff rules and the "not approved" misread fixed; trace dependency graph (SQL, no Neo4j) deferred to the frontend stage. Details in REPORT.md.
 > 2026-12-13: all artwork verdicts reviewed; proposed-test arms named; note interpreter and local OpenCode provider added (OpenCode quota exhausted, adapter verified up to the refusal).

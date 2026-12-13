@@ -1,81 +1,101 @@
-# Campaign allocation agent
+# Allocation Desk: campaign allocation agent
 
-Reads each marketing request, gathers the evidence visible at its cutoff, and writes one allocation row per case.
-Code computes every number. The LLM reads the question, looks at creatives and writes prose; each of its answers is checked.
+For each marketing request the agent gathers the evidence visible at the cutoff (`as_of`), applies the client's limits, splits the budget, and writes one row of `output.csv` with its citations. Code computes every number. A model reads the question, looks at creatives and can write prose; each answer is checked.
 
 ## Setup
 
+Needs Python 3.12+. This folder sits beside the challenge's `dataset/` folder:
+
+```text
+<checkout>/
+  dataset/     challenge inputs (not in code.zip)
+  code/        this folder (the contents of code.zip)
+  output.csv   written by the run
+```
+
 ```bash
 python -m venv code/.venv
-code/.venv/Scripts/python -m pip install -r code/requirements-dev.txt   # Linux/macOS: code/.venv/bin/python
-cp code/.env.example code/.env                                           # then add keys
+code/.venv/Scripts/python -m pip install -r code/requirements.txt   # Linux/macOS: code/.venv/bin/python
 ```
 
-`GROQ_API_KEYS` and `GEMINI_API_KEYS` take a comma-separated list. A rate-limited key cools down and the next one is used;
-a rejected key is retired. With no keys, the run is deterministic.
+API keys are optional. To use models, copy `code/.env.example` to `code/.env` and set `GROQ_API_KEYS` / `GEMINI_API_KEYS` (comma-separated; a rate-limited key cools down and the next is used).
 
-## Run
+## Reproduce output.csv
+
+One command, from the checkout root:
 
 ```bash
-python code/main.py                          # scored set, LLM mode from .env, writes output.csv
-python code/main.py --llm-mode off           # deterministic only
-python code/main.py --resume RUN_ID          # redo only unfinished or degraded cases
-python code/main.py --cases case_1,case_2 --out some.csv
-uvicorn app.server.api:create_app --factory --app-dir code   # API; set ADMIN_TOKEN to allow writes
-python -m app.creative.library build         # optional: describe all creatives once (run in code/)
-python code/evaluation/main.py               # writes evaluation.md and usage_report.md
-python code/audit/verify.py                  # checks analysis.md claims against the data
-cd code && python -m pytest -q               # RUN_LIVE=1 adds tests that spend LLM quota
+code/.venv/Scripts/python code/main.py
 ```
 
-## Web UI
+It starts the API in-process, runs all 500 requests through it, checks the output contract and writes `output.csv`. Add `--llm-mode off` to force the deterministic path. With or without keys, the current code produces the same file (verified in a clean environment).
 
-```
-python code/serve.py                  # http://127.0.0.1:8000
+## Evaluate
+
+```bash
+code/.venv/Scripts/python code/evaluation/main.py   # writes evaluation/evaluation.md and usage_report.md
 ```
 
-One process serves the API and the UI (no build step). Screens: landing, agent console (one request, batch, your own data; live over WebSocket), analytics, cases, campaigns, experiments, evaluation. Design: [DESIGN.md](DESIGN.md). With `--host 0.0.0.0`, set `ADMIN_TOKEN` first, or batch runs and model calls stay disabled. Rules-only single cases and sandbox verdicts stay open, rate limited per client.
+The evaluator does not import the decision engine. It re-reads the raw data with its own SQL and arithmetic and checks, per case:
+
+- **Evidence:** every cited record exists, was published by the cutoff and belongs to this case.
+- **Reasoning:** metrics recomputed from the reports match; analyzed tests match their records; proposed tests have a decision rule and a consistent cost and budget check.
+- **Decision:** allocations plus unallocated equal the budget; scope eligibility, scope cap, ad limit, secondary limit and signed artwork rules hold; no qualifying placement is left unfunded without cause.
+
+PASS means all checks held, WARN needs a human look, FAIL breaks a rule. It does **not** judge the quality of the prose.
+
+`usage_report.md` uses token counts from the run ledger (`.cache/usage.jsonl`). `traces/<case_id>.jsonl` records every step of each scored case.
+
+## How comparisons are used
+
+A completed A/B test is reported with each arm's spend, qualifying outcomes and secondary counts, from records published by the cutoff. A creative element gets credit only when the catalog and playback windows show exactly one difference between the arms; otherwise the result compares the whole ads. When evidence is missing, the agent proposes a test: arms, what changes, what stays fixed, the switch rule and, when the request gives prices, its cost against the money left.
 
 ## How a case is solved
 
-request → regex reader + LLM reader → merge (quote, number, ID and wording checks) → evidence at the cutoff →
-creative rules (catalog, then vision) → gates and solver → comparisons, creative advice, evidence → writer
-(number-checked) → optional reviewer (`--reviewer`, one re-solve) → contract validator.
+request → rule reader + model reader → merge (quote, number, ID and wording checks) → evidence at the cutoff → creative rules (catalog, then vision) → gates and solver → comparisons, creative advice, evidence → rationale (number-checked) → optional reviewer (`--reviewer`, one re-solve) → contract validator
 
-## Comparisons
+## Models, cost and nondeterminism
 
-A completed A/B test is reported with each arm's spend, qualifying outcomes and secondary counts. A change is credited
-only when the ad catalog and playback windows show exactly one difference.
+| Role | Model | When it runs |
+| --- | --- | --- |
+| Reader | `openai/gpt-oss-120b` | only when a request has numbers the rule reader cannot account for (4 of 537) |
+| Writer | `openai/gpt-oss-20b` | only with `LLM_WRITER=true`; off by default |
+| Vision | `qwen/qwen3.8-27b`, Gemini | only for artwork rules not already stored |
 
-## Evaluator
+- Signed artwork rules were judged once and stored in `app/creative/verdicts.json`; runs spend no vision tokens. To check new ones: `python -m app.creative.library build` (in `code/`).
+- Model calls use temperature 0 and a disk cache. A cold cache can change wording, and for new creative rules, a verdict.
+- The final run made 0 model calls; see `evaluation/usage_report.md`, which also reports the one-time artwork preparation.
 
-`evaluation/main.py` re-checks every row with its own SQL: eligibility, scope cap, ad limit, budget, secondary limit,
-cited records (exist, visible at the cutoff, from this case), recomputed metrics, comparison support. It does **not**
-judge creative placement rules or the quality of the prose.
+## Web UI
 
-## Cost and nondeterminism
+```bash
+code/.venv/Scripts/python code/serve.py   # http://127.0.0.1:8000
+```
 
-`evaluation/usage_report.md` gives tokens and cost for the run behind `output.csv`. LLM calls use temperature 0 and a
-disk cache (`code/.cache/llm`), so reruns repeat the same answers. A cold cache can give different wording and, for
-creative rules judged by vision, different verdicts.
+One process serves the API and the UI (no build step). Screens: home, agent console (one request, batch, your own data; live over WebSocket), analytics, cases, campaigns, experiments, evaluation. Design notes: [DESIGN.md](DESIGN.md). With `--host 0.0.0.0`, set `ADMIN_TOKEN` first, or batch runs and model calls stay disabled.
+
+## Tests
+
+```bash
+code/.venv/Scripts/python -m pip install -r code/requirements-dev.txt
+cd code
+.venv/Scripts/python -m pytest -q          # RUN_LIVE=1 adds tests that spend model quota
+.venv/Scripts/python -m ruff check app audit main.py serve.py tests evaluation
+.venv/Scripts/python audit/verify.py       # checks analysis.md claims against the data
+```
+
+## Other options
+
+```bash
+python code/main.py --resume RUN_ID                       # redo only unfinished or degraded cases
+python code/main.py --cases case_1,case_2 --out some.csv  # partial run
+```
+
+Set `OPENCODE_ENABLED=true` to add the `opencode` CLI as a last fallback for local testing (all tools denied, call cap `OPENCODE_MAX_CALLS`). Free models may keep what they receive; leave it off in production.
 
 ## Known limits
 
-- Vision verdicts are model judgements; they can be wrong and should be spot-checked.
-- Free-tier rate limits make a full 500-case LLM run take far more than one sitting.
-- Family handling is driven by the constraints read from each question, not by 23 separate policy modules.
-- The note-interpreter node is not implemented: every note in the shipped data is classified by rules.
-
-## Artwork rules and token use
-
-Signed artwork rules are judged once and stored in `app/creative/verdicts.json` (two vision models, a third on disagreement, variants of one rule compared side by side). Runs reuse the file, so they spend no vision tokens. To check rules that are not stored yet:
-
-```bash
-python -m app.creative.library build
-```
-
-The constraint reader calls a model only when the request has numbers the regex reader cannot account for. `LLM_WRITER=false` (default) keeps the template rationale.
-
-## Local testing through OpenCode
-
-Set `OPENCODE_ENABLED=true` to add the `opencode` CLI as the last fallback, or also `LLM_PROVIDER=opencode` to try it first. It uses the CLI's own login, so no key goes in `.env`. `OPENCODE_MODEL` picks the model and `OPENCODE_MAX_CALLS` caps calls per process. Each call runs in an empty temporary directory with every tool denied. Free models may keep or train on what they receive. Turn it off in production.
+- Vision verdicts are model judgements and have not been reviewed by a person.
+- The 500 scored cases have no answer key: PASS means limits and evidence hold, not that the choice is proven best.
+- Question families share one set of gates and a solver; there are not 23 separate policies.
+- Free-tier rate limits prevent a full 500-case run with every model step in one sitting.
