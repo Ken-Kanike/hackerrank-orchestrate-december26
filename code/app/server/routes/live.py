@@ -22,6 +22,8 @@ from app.engine.context import RunContext
 from app.engine.runner import CaseFailed, run_graph
 from app.engine.trace import Trace
 from app.logging_setup import case_id_var, mask_secrets
+from app.report.advisor import build as build_report
+from app.report.advisor import narrate
 from app.runs.manager import RunNotFound
 
 from ..deps import check_case
@@ -245,7 +247,10 @@ async def ws_plan(ws: WebSocket) -> None:
             listener_var.set(lambda row: emit({"type": "llm", **row}))
             try:
                 await run_graph(st.graph, ctx, st.settings.case_timeout_s)
-                emit({"type": "result", "record": ctx.values["validated"], "degraded": ctx.degraded,
+                report = build_report(ctx.values["facts"], ctx.values["decision"])
+                if mode != "off":
+                    report.update(await narrate(llm, report, case_id))
+                emit({"type": "result", "report": report, "record": ctx.values["validated"], "degraded": ctx.degraded,
                       "ads": {a: _ad(repo.ads[a]) for a in ctx.values["facts"].ads},
                       "budget_usd": float(ctx.values["request"].budget_usd),
                       "placements": {s.scope_id: {"eligible": s.eligible, "cap": None if s.max_spend_usd is None

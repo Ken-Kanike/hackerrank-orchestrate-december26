@@ -3,6 +3,7 @@ import { h, wsUrl, toast, chip, card, icon, field, option, usd } from './ui.js';
 import { agentBoard } from './hub.js';
 import { download } from './files.js';
 import { recordView, traceView, gates } from './record.js';
+import { reportView } from './report.js';
 
 function checks(e, trace) {
   const rec = e.record, cents = (n) => Math.round(Number(n) * 100);
@@ -81,7 +82,7 @@ export function liveEngine() {
     validator_findings: (e) => line(e.errors.length ? 'err' : 'node-l', 'check', e.errors.length ? e.errors.join('; ') : 'output contract check passed'),
     result: (e) => {
       board.idle('Plan ready for review');
-      result.replaceChildren(...[confirmPanel(e, trace), recordView(e.record, e.budget_usd, e.ads), gates(trace), traceView(trace)].filter(Boolean));
+      result.replaceChildren(...[reportView(e.report), confirmPanel(e, trace), recordView(e.record, e.budget_usd, e.ads), gates(trace), traceView(trace)].filter(Boolean));
     },
     key_status: (e) => { e.errors.forEach((x) => line('err', 'key', x)); toast('A model step fell back to rules. Check your key in the activity log.'); },
     error: (e) => { board.idle('Stopped'); line('err', 'error', e.message); toast(e.message); },

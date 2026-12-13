@@ -123,3 +123,11 @@ def test_keys_check_rejects_bad_input(tmp_path) -> None:  # type: ignore[no-unty
     with TestClient(create_app(Settings(_env_file=None, runs_dir=tmp_path, cache_dir=tmp_path))) as client:
         for body in ([], {}, {"groq": "x"}):
             assert client.post("/api/keys/check", json=body).status_code == 422
+
+
+def test_report_whatif_and_verdicts(client) -> None:  # type: ignore[no-untyped-def]
+    report = client.get("/api/report/case_36").json()
+    assert report["headline"] and len(report["sections"]) == 6 and report["cards"]
+    what = client.post("/api/whatif", json={"case_id": "case_36", "budget_usd": 0, "secondary_limit_pct": 5}).json()
+    assert what["record"]["allocations"] == []
+    assert client.get("/api/verdicts").status_code == 200

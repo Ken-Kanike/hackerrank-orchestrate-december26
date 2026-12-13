@@ -20,7 +20,7 @@ from app.runs.manager import RunManager
 from app.workflows.default import build_default_graph
 
 from . import errors
-from .routes import cases, live, meta, runs
+from .routes import advice, cases, live, meta, runs
 from .security import RateLimiter
 
 log = logging.getLogger(__name__)
@@ -82,7 +82,7 @@ def create_app(settings: Settings | None = None, local_writes: bool = False) -> 
             response.headers["cache-control"] = "no-cache"
         return response
 
-    for r in (meta.router, cases.router, runs.router):
+    for r in (meta.router, cases.router, runs.router, advice.router):
         app.include_router(r, prefix="/api")
     app.include_router(live.router, prefix="/api")
     web = Path(__file__).resolve().parents[1] / "web"

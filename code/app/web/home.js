@@ -38,6 +38,7 @@ function scene(hero, stage) {
 }
 
 const GITHUB = 'https://github.com/Ken-Kanike';
+const REPO = `${GITHUB}/hackerrank-orchestrate-december26`;
 
 function footer() {
   const out = (href, text) => h('a', { href, target: '_blank', rel: 'noopener noreferrer' }, text);
@@ -45,7 +46,7 @@ function footer() {
   return h('footer', { class: 'foot' },
     column('Allocation Desk', h('p', null, 'A campaign budget agent that shows its proof. Built for HackerRank Orchestrate, December 2026, on synthetic data.')),
     column('Product', h('a', { href: '#/console' }, 'Agent console'), h('a', { href: '#/evaluation' }, 'Evaluation'), h('a', { href: '#/keys' }, 'Your API keys')),
-    column('Junaid Shaikh', out(GITHUB, 'GitHub: Ken-Kanike'), h('a', { href: '/LICENSE.txt', target: '_blank' }, 'MIT License')),
+    column('Junaid Shaikh', out(GITHUB, 'GitHub: Ken-Kanike'), out(REPO, 'Source code'), h('a', { href: '/LICENSE.txt', target: '_blank' }, 'MIT License')),
     h('div', { class: 'legal' }, h('span', null, '© 2026 Junaid Shaikh. Released under the MIT License.'), h('span', null, 'Recommendations only: no money is moved.')));
 }
 

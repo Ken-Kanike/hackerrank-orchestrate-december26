@@ -4,6 +4,8 @@ import { liveEngine } from './engine.js';
 import { agentBoard } from './hub.js';
 import { home } from './home.js';
 import { keysPage } from './keys.js';
+import { reportFor } from './report.js';
+import { reviewPage } from './review.js';
 import { analytics, campaigns, experiments, evaluation } from './pages.js';
 import { dropZone, rowsFromCsv, download, CSV_COLUMNS } from './files.js';
 
@@ -69,6 +71,7 @@ async function caseDetail(id) {
     panel('Placements', table(['Placement', 'Where', 'Audience', 'Platform', 'Eligible', 'Cap'],
       info.scopes.map((s) => h('tr', null, h('td', null, s.scope_id), h('td', null, s.region || s.country), h('td', null, s.audience), h('td', null, s.platform),
         h('td', null, s.eligible ? chip('yes', 'good') : chip('no', 'bad')), h('td', null, s.max_spend_usd == null ? 'no cap' : usd(s.max_spend_usd)))))),
+    reportFor(id, r.budget_usd, r.secondary_limit_pct),
     gates(pub.trace), recordView(pub.record, r.budget_usd, pub.ads),
     pub.trace.length ? traceView(pub.trace) : null,
   ];
@@ -301,7 +304,7 @@ async function consolePage(arg, rest) {
 // ---------------------------------------------------------------- router
 const routes = {
   home: () => home(get), console: consolePage, analytics: () => analytics(get), cases: (id) => (id ? caseDetail(id) : cases()),
-  keys: () => keysPage(), campaigns: (id) => campaigns(get, id), experiments: () => experiments(get), evaluation: () => evaluation(get),
+  keys: () => keysPage(), review: () => reviewPage(), campaigns: (id) => campaigns(get, id), experiments: () => experiments(get), evaluation: () => evaluation(get),
 };
 let turn = 0;
 async function route() {

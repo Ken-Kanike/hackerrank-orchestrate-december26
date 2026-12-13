@@ -16,7 +16,7 @@ Built for [HackerRank Orchestrate, December 2026](problem_statement.md): 500 sco
 | Worked samples, allocations | **37 / 37** |
 | Worked samples, metric values / limit flags | **540 / 540** and **270 / 270** |
 | Budget funded / held back | $63,204 / $6,932 of $70,136 |
-| Automated tests | 215 passed, plus 3 live model tests |
+| Automated tests | 217 passed, plus 3 live model tests |
 | Model tokens in the final run | 0 |
 
 ![The agent working on a request](docs/images/agent-done.jpg)
@@ -40,6 +40,13 @@ Built for [HackerRank Orchestrate, December 2026](problem_statement.md): 500 sco
 - Every number is computed by code; model answers are checked against quotes, numbers and IDs.
 - A separate evaluator with its own SQL gives one verdict per case.
 - A trace per case records all 18 steps.
+
+**Plain answers**
+
+- Every case gets an answer in everyday words: where to invest, where not to, root cause, cost and profit per outcome, precautions, references and next steps.
+- With your own key, a model rewrites it as a conversational answer; if it states a number the evidence lacks, it is discarded.
+- What-would-change-this-plan figures, sample-size ranges and old-evidence warnings.
+- What-if sliders for budget and limit, a printable client report (PDF) and a human review page for artwork verdicts.
 
 **The web app**
 

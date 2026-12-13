@@ -36,3 +36,21 @@ async def test_check_keys_reports_each_provider() -> None:
 
     result = await check_keys({"groq": GROQ, "gemini": GEMINI}, httpx.MockTransport(reply))
     assert result == {"groq": "ok", "gemini": "rejected"}
+
+
+async def test_narrative_with_an_invented_number_is_discarded() -> None:
+    from types import SimpleNamespace
+
+    from app.report.advisor import Narrative, narrate
+
+    class Model:
+        def __init__(self, text: str) -> None:
+            self.text = text
+
+        async def ask(self, *args, **kwargs):  # type: ignore[no-untyped-def]
+            value = Narrative(**{k: self.text for k in Narrative.model_fields})
+            return SimpleNamespace(value=value, model="m")
+
+    report = {"question": "q", "headline": "Invest $5.", "sections": [], "cards": []}
+    assert "ai" in await narrate(Model("Put $5 in."), report, "case_1")
+    assert "ai" not in await narrate(Model("Expect $999 back."), report, "case_1")

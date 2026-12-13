@@ -37,7 +37,7 @@ Budget across the 500: $70,136 reviewed, $63,204 funded (90.1%), $6,932 held bac
 
 | Check | Result |
 | --- | --- |
-| `pytest` (unit, API, system, web) | 215 passed, 3 skipped |
+| `pytest` (unit, API, system, web) | 217 passed, 3 skipped |
 | Live model tests (`RUN_LIVE=1`) | 3 passed |
 | Line coverage of `code/app` | 86% |
 | `ruff` | clean |
