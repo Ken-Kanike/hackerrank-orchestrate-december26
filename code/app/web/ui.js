@@ -1,3 +1,4 @@
+import * as vault from './vault.js';
 // DOM, API and formatting helpers. All API text goes in as text nodes: ad copy and questions are untrusted.
 const SVG = 'http://www.w3.org/2000/svg';
 
@@ -55,14 +56,27 @@ export const table = (cols, rows) => h('div', { class: 'scroll' }, h('table', nu
 export const field = (label, control) => h('label', { class: 'field' }, h('span', null, label), control);
 export const option = (v, text = v) => h('option', { value: v }, text);
 
-/** Model mode and admin token, shared by every screen that starts work. */
-export function llmControls() {
-  const mode = h('select', { value: sessionStorage.getItem('mode') || 'off' },
-    option('off', 'Rules only (free)'), option('auto', 'Rules + AI'), option('required', 'AI required'));
-  const token = h('input', { type: 'password', placeholder: 'public server only', autocomplete: 'off', value: sessionStorage.getItem('token') || '' });
-  mode.addEventListener('change', () => sessionStorage.setItem('mode', mode.value));
+/** Model mode, with the admin token or the visitor's own keys. `own: false` hides the second (batch runs). */
+export function llmControls({ own = true } = {}) {
+  const stored = sessionStorage.getItem('mode');
+  const start = own && vault.unlocked() ? 'mine' : stored && stored !== 'mine' ? stored : 'off';
+  const mode = h('select', null, option('off', 'Rules only (free)'), own ? option('mine', 'Rules + AI, my keys') : null,
+    option('auto', 'Rules + AI, server keys'), option('required', 'AI required, server keys'));
+  mode.value = start;
+  const token = h('input', { type: 'password', placeholder: 'site owner only', autocomplete: 'off', value: sessionStorage.getItem('token') || '' });
+  const tokenField = field('Admin token', token);
+  const show = () => { tokenField.style.display = mode.value === 'mine' || mode.value === 'off' ? 'none' : ''; };
+  mode.addEventListener('change', () => { sessionStorage.setItem('mode', mode.value); show(); });
   token.addEventListener('input', () => sessionStorage.setItem('token', token.value));
-  return { mode, token, nodes: [field('Engine mode', mode), field('Admin token', token)] };
+  show();
+  /** What a run sends. Throws when "my keys" is chosen but the vault is locked. */
+  const params = () => {
+    if (mode.value !== 'mine') return { llm_mode: mode.value, token: token.value };
+    const keys = vault.keys();
+    if (!keys) throw new Error('Unlock your keys first: open "API keys" in the sidebar.');
+    return { llm_mode: 'auto', keys };
+  };
+  return { mode, token, params, nodes: [field('Engine mode', mode), tokenField] };
 }
 export const authHeaders = () => {
   const t = sessionStorage.getItem('token');

@@ -2,18 +2,18 @@
 
 ## 1. Summary
 
-The agent, evaluator, API, web UI and tests are complete. The final run solved 500 of 500 scored requests and passed the output contract. **Not yet done: deployment, packaging and upload.**
+The agent, evaluator, API, web UI and tests are complete. The final run solved 500 of 500 scored requests and passed the output contract. It is deployed at <https://allocation-desk-ne6g.onrender.com>. **Not yet done: packaging and upload.**
 
 ## 2. Final run
 
 | Item | Value |
 | --- | --- |
-| Run ID | `run_20261213T100735_a52bab` |
+| Run ID | `run_20261213T112008_788e39` |
 | Rows | 500, header and JSON contract pass |
-| `output.csv` SHA-256 | `9885a99324690619b60a07e0cc2c8b669b8dc3873baa9d2c440e3ee29aedaddc` |
+| `output.csv` SHA-256 | `385c42973323a0be59b51ff1cc024f3fc438ed3de43467d90c00c75b624f4e8e` |
 | Reproducibility | byte-identical with models on, models off, and in a clean Docker build |
 | Traces | 500 files; all 18 steps `ok` in every case |
-| Model calls | 0 (one cached reader answer) |
+| Model calls | 0 |
 
 ## 3. Evaluation scores
 
@@ -37,7 +37,7 @@ Budget across the 500: $70,136 reviewed, $63,204 funded (90.1%), $6,932 held bac
 
 | Check | Result |
 | --- | --- |
-| `pytest` (unit, API, system, web) | 204 passed, 3 skipped |
+| `pytest` (unit, API, system, web) | 215 passed, 3 skipped |
 | Live model tests (`RUN_LIVE=1`) | 3 passed |
 | Line coverage of `code/app` | 86% |
 | `ruff` | clean |
@@ -58,6 +58,7 @@ Budget across the 500: $70,136 reviewed, $63,204 funded (90.1%), $6,932 held bac
 | Token and cost report with totals and per-request averages | `evaluation/usage_report.md` | done |
 | Scored traces in `code.zip` | `code/traces/` | ready to package |
 | Run through the API | `code/main.py` | done |
+| Forecasts and uncertainty bounds where asked | `app/output/builders.py` | done |
 
 ## 6. How it fits together
 
@@ -76,7 +77,7 @@ See the diagrams in [README.md](README.md). Layers: web UI and CLI → FastAPI s
 | Step | Status |
 | --- | --- |
 | Docker image | built and tested locally |
-| Deploy to Render | waiting for the code to be pushed to GitHub |
+| Deploy to Render (free plan) | live and tested: <https://allocation-desk-ne6g.onrender.com> |
 | Decide whether to untrack `log.txt` (tracked against `AGENTS.md`) | needs approval |
 | Build `code.zip`, extract elsewhere, rerun | to do after deployment changes |
 | Secret scan of staged files, traces and `log.txt` | to do at packaging |

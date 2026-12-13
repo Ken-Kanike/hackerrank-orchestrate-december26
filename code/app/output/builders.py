@@ -43,6 +43,10 @@ def _metric_entry(row: MetricRow, decision: Decision) -> dict:
     if ov is not None:
         sec_d = {"name": sec.name, "value": render_metric(ov.rate), "unit": "percent", "status": ov.status,
                  "operator": sec.operator, "limit": render_number(sec.limit), "meets_limit": ov.meets_limit}
+        wc = ov.worst
+        if wc is not None:  # unresolved reviews: state both ends, not one number
+            sec_d["uncertainty"] = {"best_case": render_metric(wc.best_rate), "worst_case": render_metric(wc.worst_rate),
+                                    "unit": "percent", "max_additional_failures": wc.tolerable_additional}
     else:
         sec_d = {"name": sec.name, "value": render_metric(sec.rate), "unit": "percent", "status": sec.status,
                  "operator": sec.operator, "limit": render_number(sec.limit), "meets_limit": sec.meets_limit}
@@ -51,7 +55,7 @@ def _metric_entry(row: MetricRow, decision: Decision) -> dict:
     if sec.denominator is not None:
         sec_d["denominator"] = sec.denominator
     p = row.primary
-    return {
+    entry = {
         "ad_variant_id": row.ad_id,
         "scope": {"scope_id": row.scope_id},
         "spend_usd": render_metric(row.spend_usd),
@@ -59,6 +63,14 @@ def _metric_entry(row: MetricRow, decision: Decision) -> dict:
         "primary": {"name": p.name, "value": render_metric(p.value), "unit": p.unit, "status": p.status},  # type: ignore[arg-type]
         "secondary": sec_d,
     }
+    details = decision.solve.details
+    forecasts = [{"name": "projected_outcomes", "value": o.projected_outcomes, "unit": "count", "status": "projected",
+                  "price_usd": render_number(o.price_usd)}
+                 for o in details.get("blocks") or details.get("reservations") or []
+                 if (o.ad_id, o.scope_id) == (row.ad_id, row.scope_id)]
+    if forecasts:
+        entry["forecasts"] = forecasts
+    return entry
 
 
 def build_decision_metrics(facts: CaseFacts, decision: Decision) -> list[dict]:
@@ -222,6 +234,13 @@ def build_rationale(facts: CaseFacts, decision: Decision, sheet: ConstraintSheet
     elif decision.mode == "fixed_options" and allocs:
         parts.append(f"Chosen options: {', '.join(decision.solve.details.get('chosen_options', []))}, "  # type: ignore[arg-type]
                      f"{decision.solve.details.get('projected_outcomes')} projected outcomes.")
+    for key, ov in decision.overrides.items():
+        wc = ov.worst
+        if wc is not None:
+            parts.append(f"Unresolved reviews put {key[0]} between {fmt_pct(wc.best_rate)} (best case) and "
+                         f"{fmt_pct(wc.worst_rate)} (worst case); it can tolerate {wc.tolerable_additional} more failure(s) "
+                         f"than recorded. A settled report above the {render_number(req.secondary_limit_pct)}% limit "
+                         f"would remove the funding.")
     blocked = [r for r in facts.eligible_rows if r.key not in {f.key for f in decision.fundable}]
     for r in blocked[:4]:
         failed = [g for g in decision.gates[r.key] if g.passed is not True]

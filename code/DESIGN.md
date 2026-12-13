@@ -1,6 +1,6 @@
 # UI design
 
-Theme: warm graphite with one green accent, hairline borders, Manrope type. Light theme: warm paper.
+Theme: dark only. Warm graphite with one green accent, hairline borders, Manrope type.
 
 ## Architecture
 
@@ -11,6 +11,7 @@ browser (ES modules, no build step)           one FastAPI process
   hub.js     agent chip and its modules
   engine.js  live run, validation, confirmation
   pages.js   analytics, campaigns, experiments, evaluation
+  vault.js   encrypted API keys  keys.js  their page
   charts.js  ECharts wrapper          record.js  plan and trace        ui.js  helpers
   vendor/    echarts, lucide, spline runtime, fonts
 ```
@@ -28,6 +29,7 @@ The problem statement requires no UI. Each screen maps to a part of it.
 | `#/campaigns` | Brief retrieval and creative inspection |
 | `#/experiments` | Completed comparisons and proposed A/B tests |
 | `#/evaluation` | Evaluator verdicts, token usage and cost |
+| `#/keys` | A visitor's own model keys |
 
 ## Third-party pieces
 

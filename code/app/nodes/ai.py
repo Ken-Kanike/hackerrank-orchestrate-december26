@@ -196,7 +196,8 @@ class Vision(_AINode):
                         continue
                     if d is not None:
                         found = d.model_dump()
-                        remember_description(root, ad, found)
+                        if llm.persist:
+                            remember_description(root, ad, found)
                 if found is not None:
                     descriptions[ad_id] = found
                     if constraints.required_creative_cues:

@@ -83,6 +83,7 @@ export function liveEngine() {
       board.idle('Plan ready for review');
       result.replaceChildren(...[confirmPanel(e, trace), recordView(e.record, e.budget_usd, e.ads), gates(trace), traceView(trace)].filter(Boolean));
     },
+    key_status: (e) => { e.errors.forEach((x) => line('err', 'key', x)); toast('A model step fell back to rules. Check your key in the activity log.'); },
     error: (e) => { board.idle('Stopped'); line('err', 'error', e.message); toast(e.message); },
   };
 

@@ -57,6 +57,7 @@ class LLMClient:
         self.ledger = ledger if ledger is not None else UsageLedger(settings.cache_dir / "usage.jsonl")
         self._sem = asyncio.Semaphore(settings.llm_concurrency)
         self.errors: list[str] = []  # last provider errors, for readiness and reports
+        self.persist = True  # False for a visitor's own keys: nothing from that run is saved
 
     @property
     def has_keys(self) -> bool:

@@ -117,3 +117,9 @@ def test_result_carries_what_the_confirmation_needs(client):
     result = solve(client, {"case_id": "case_36"})[-1]
     assert result["budget_usd"] == 125
     assert all(a["scope"]["scope_id"] in result["placements"] for a in result["record"]["allocations"])
+
+
+def test_keys_check_rejects_bad_input(tmp_path) -> None:  # type: ignore[no-untyped-def]
+    with TestClient(create_app(Settings(_env_file=None, runs_dir=tmp_path, cache_dir=tmp_path))) as client:
+        for body in ([], {}, {"groq": "x"}):
+            assert client.post("/api/keys/check", json=body).status_code == 422

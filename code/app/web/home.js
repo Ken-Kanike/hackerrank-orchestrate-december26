@@ -37,6 +37,18 @@ function scene(hero, stage) {
   return () => { gone = true; halt(); app?.dispose(); };
 }
 
+const GITHUB = 'https://github.com/Ken-Kanike';
+
+function footer() {
+  const out = (href, text) => h('a', { href, target: '_blank', rel: 'noopener noreferrer' }, text);
+  const column = (title, ...links) => h('div', null, h('h3', null, title), ...links);
+  return h('footer', { class: 'foot' },
+    column('Allocation Desk', h('p', null, 'A campaign budget agent that shows its proof. Built for HackerRank Orchestrate, December 2026, on synthetic data.')),
+    column('Product', h('a', { href: '#/console' }, 'Agent console'), h('a', { href: '#/evaluation' }, 'Evaluation'), h('a', { href: '#/keys' }, 'Your API keys')),
+    column('Junaid Shaikh', out(GITHUB, 'GitHub: Ken-Kanike'), h('a', { href: '/LICENSE.txt', target: '_blank' }, 'MIT License')),
+    h('div', { class: 'legal' }, h('span', null, '© 2026 Junaid Shaikh. Released under the MIT License.'), h('span', null, 'Recommendations only: no money is moved.')));
+}
+
 export async function home(get) {
   const [{ items }, meta] = await Promise.all([get('/published'), get('/meta')]);
   const passed = items.filter((x) => x.verdict === 'PASS').length;
@@ -72,7 +84,8 @@ export async function home(get) {
       h('h2', null, 'Every claim traces back to a record.'),
       h('p', null, 'Case 36: a budget split with a fulfilment limit.'),
       h('div', { class: 'row' }, h('a', { class: 'bracket', href: '#/console/case/case_36' }, 'Watch it run'),
-        h('a', { class: 'bracket', href: '#/cases' }, 'Read all cases'))));
+        h('a', { class: 'bracket', href: '#/cases' }, 'Read all cases'))),
+    footer());
   const hero = h('section', { class: 'hero' }, stage,
     h('div', { class: 'hero-copy' },
       h('h1', { class: 'display' }, 'Proof before spend.'),

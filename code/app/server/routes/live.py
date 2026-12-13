@@ -12,6 +12,7 @@ from urllib.parse import urlsplit
 from fastapi import APIRouter, Request, WebSocket, WebSocketDisconnect
 from pydantic import ValidationError
 
+from app.ai.byok import check_keys, read_keys, user_client
 from app.ai.usage import listener_var
 from app.config import CODE_DIR
 from app.core.money import render_number
@@ -176,6 +177,18 @@ async def sandbox_template(request: Request, case_id: str) -> dict[str, Any]:
     }
 
 
+@router.post("/keys/check")
+async def keys_check(request: Request) -> dict[str, str]:
+    """Is a visitor's key accepted by its provider? The key is used once and not kept."""
+    st = request.app.state
+    st.plan_limiter.check(request.client.host if request.client else "unknown")
+    try:
+        keys = read_keys(await request.json())
+    except ValueError as e:
+        raise ApiError(422, "invalid_key", str(e) if "key" in str(e) else "send a JSON object") from None
+    return await check_keys(keys)
+
+
 # ---------------------------------------------------------------- WebSockets
 def _origin_ok(ws: WebSocket) -> bool:
     origin = ws.headers.get("origin")
@@ -193,7 +206,7 @@ class _AsRequest:
 
 @router.websocket("/ws/plan")
 async def ws_plan(ws: WebSocket) -> None:
-    """One case, solved live. First message: {case_id | custom, llm_mode, reviewer, token}."""
+    """One case, solved live. First message: {case_id | custom, llm_mode, reviewer, token | keys}."""
     if not _origin_ok(ws):
         await ws.close(code=1008)
         return
@@ -209,7 +222,11 @@ async def ws_plan(ws: WebSocket) -> None:
         mode = body.get("llm_mode") or "off"
         if mode not in ("off", "auto", "required"):
             raise ApiError(422, "invalid_request", "llm_mode must be off, auto or required")
-        if mode != "off":
+        llm, settings = st.llm, st.settings
+        own_keys = mode != "off" and body.get("keys") is not None
+        if own_keys:  # the visitor pays with their own key, so no admin token is needed
+            llm, settings = user_client(st.settings, read_keys(body.get("keys")))
+        elif mode != "off":
             require_admin(_AsRequest(ws, str(body.get("token") or "")))  # type: ignore[arg-type]
             if not st.llm.has_keys:
                 raise ApiError(503, "no_llm_keys", "set GROQ_API_KEYS or GEMINI_API_KEYS in code/.env")
@@ -220,7 +237,7 @@ async def ws_plan(ws: WebSocket) -> None:
             repo, case_id = st.repo, str(body.get("case_id") or "")
             check_case(repo, case_id)
         trace = Trace(case_id, listener=emit)
-        ctx = RunContext(case_id, RecordingRepo(repo, emit), st.settings, trace, llm=st.llm,  # type: ignore[arg-type]
+        ctx = RunContext(case_id, RecordingRepo(repo, emit), settings, trace, llm=llm,  # type: ignore[arg-type]
                          llm_mode=mode, reviewer=bool(body.get("reviewer")))
 
         async def solve() -> None:
@@ -233,6 +250,8 @@ async def ws_plan(ws: WebSocket) -> None:
                       "budget_usd": float(ctx.values["request"].budget_usd),
                       "placements": {s.scope_id: {"eligible": s.eligible, "cap": None if s.max_spend_usd is None
                                                   else float(s.max_spend_usd)} for s in ctx.values["facts"].scopes}})
+                if own_keys and llm.errors:  # tell the key owner why a model step fell back
+                    emit({"type": "key_status", "errors": [mask_secrets(x)[:300] for x in llm.errors[-3:]]})
             except CaseFailed as e:
                 emit({"type": "error", "message": mask_secrets(f"{e.node}: {e.error}")})
             finally:

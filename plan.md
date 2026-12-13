@@ -1419,13 +1419,13 @@ A phase's own checkbox is checked only when all its items are checked or dropped
 
 ### Phase 11: Docker and Render
 
-- [ ] **Phase 11 complete**
+- [x] **Phase 11 complete**
 - [x] **P11.1** `Dockerfile` and `.dockerignore`. Verify: image builds; no `.env` in the image. (done 2026-12-13)
 - [x] **P11.2** Local container run. Verify: `/api/ready` is green. (done 2026-12-13)
 - [x] **P11.3** Creative library cache and the published run baked into the image. Verify: demo works with `LLM_MODE=off`. (done 2026-12-13)
 - [x] **P11.4** `render.yaml` with secrets as `sync: false`. Verify: blueprint validates. (done 2026-12-13)
-- [ ] **P11.5** Deploy to Render; check plan limits at deploy time. Verify: live URL.
-- [ ] **P11.6** T7 smoke tests against the URL. Verify: pass.
+- [x] **P11.5** Deploy to Render; check plan limits at deploy time. Verify: live URL. (done 2026-12-13)
+- [x] **P11.6** T7 smoke tests against the URL. Verify: pass. (done 2026-12-13)
 
 ### Phase 12: Submission (M5)
 

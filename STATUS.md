@@ -11,7 +11,8 @@ Backend and frontend complete and tested. Run: `code\.venv\Scripts\python code\s
 - [x] Tests and browser pass with no console errors
 - [x] Home page scroll effects, hero motion, restyled sidebar
 - [x] README, report, reports and plan checklist finalised
+- [x] API key vault (visitor's own keys), dark theme only, home footer, MIT license
 - [ ] Your review
 
 ## Later
-Deployment (Docker/Render), submission.
+Deployed: https://allocation-desk-ne6g.onrender.com. Next: submission.

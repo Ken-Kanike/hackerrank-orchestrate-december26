@@ -1,4 +1,4 @@
-// Thin ECharts wrapper: themed from the CSS tokens, redrawn on theme change and resize.
+// Thin ECharts wrapper: themed from the CSS tokens, redrawn on resize.
 import * as echarts from './vendor/echarts.js';
 import { h } from './ui.js';
 
@@ -26,8 +26,6 @@ export function charts() {
   };
   const all = () => live.forEach(draw);
   const resize = () => live.forEach((c) => c.chart?.resize());
-  const observer = new MutationObserver(all);
-  observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
   addEventListener('resize', resize);
   return {
     /** A chart element; build(theme) returns the ECharts option. */
@@ -39,6 +37,6 @@ export function charts() {
     },
     start() { all(); for (const c of live) if (c.onClick) c.chart?.on('click', c.onClick); },
     update: all,
-    stop() { observer.disconnect(); removeEventListener('resize', resize); live.forEach((c) => c.chart?.dispose()); live.length = 0; },
+    stop() { removeEventListener('resize', resize); live.forEach((c) => c.chart?.dispose()); live.length = 0; },
   };
 }

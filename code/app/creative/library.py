@@ -193,7 +193,7 @@ async def check_rule(llm: LLMClient, dataset_dir: Path, ad: Ad, rule: str, windo
         await opinion(None)  # normal vision chain; raises LLMUnavailable when nothing answers
     complies, evidence = consensus(opinions)
     verdict = {"ad_id": ad.ad_id, "note": rule, "rule": rule_text(rule), "window_ms": window, "complies": complies, "evidence": evidence, "opinions": opinions}
-    if len(opinions) >= 2:
+    if len(opinions) >= 2 and llm.persist:
         load_store()["rules"][rule_key(dataset_dir, ad, rule, window)] = verdict
         save_store()
     return verdict

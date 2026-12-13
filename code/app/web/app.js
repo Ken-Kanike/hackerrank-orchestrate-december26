@@ -3,6 +3,7 @@ import { recordView, traceView, gates } from './record.js';
 import { liveEngine } from './engine.js';
 import { agentBoard } from './hub.js';
 import { home } from './home.js';
+import { keysPage } from './keys.js';
 import { analytics, campaigns, experiments, evaluation } from './pages.js';
 import { dropZone, rowsFromCsv, download, CSV_COLUMNS } from './files.js';
 
@@ -89,7 +90,7 @@ async function single(id) {
   const run = async () => {
     try {
       await show();
-      engine.run({ case_id: input.value.trim(), llm_mode: llm.mode.value, reviewer: reviewer.checked, token: llm.token.value });
+      engine.run({ case_id: input.value.trim(), reviewer: reviewer.checked, ...llm.params() });
     } catch (e) { toast(e.message); }
   };
   input.addEventListener('change', () => show().catch((e) => toast(e.message)));
@@ -180,7 +181,7 @@ async function custom(id) {
   function run() {
     if ([...view.querySelectorAll('input[type=number]')].some((c) => !c.checkValidity())) return toast('Numbers must be zero or more; counts must be whole numbers.');
     if (!question.value.trim() || num(req.budget_usd) == null || !req.as_of.value || !req.decision_deadline.value) return toast('Question, budget and both dates are required.');
-    engine.run({ llm_mode: llm.mode.value, token: llm.token.value, custom: payload() });
+    try { engine.run({ ...llm.params(), custom: payload() }); } catch (e) { return toast(e.message); }
     engine.el.scrollIntoView({ behavior: 'smooth' });
   }
   const label = (k) => k.replaceAll('_', ' ').replace(' usd', ' (USD)').replace(' pct', ' (%)');
@@ -208,7 +209,7 @@ async function custom(id) {
 
 // ---------------------------------------------------------------- batch runs
 async function runs() {
-  const llm = llmControls();
+  const llm = llmControls({ own: false });
   const split = h('select', null, option('scored', 'Scored (500)'), option('sample', 'Samples'));
   const only = h('input', { placeholder: 'e.g. case_36,case_37 (blank = all)', size: 34 });
   const status = h('div'), history = h('div');
@@ -300,7 +301,7 @@ async function consolePage(arg, rest) {
 // ---------------------------------------------------------------- router
 const routes = {
   home: () => home(get), console: consolePage, analytics: () => analytics(get), cases: (id) => (id ? caseDetail(id) : cases()),
-  campaigns: (id) => campaigns(get, id), experiments: () => experiments(get), evaluation: () => evaluation(get),
+  keys: () => keysPage(), campaigns: (id) => campaigns(get, id), experiments: () => experiments(get), evaluation: () => evaluation(get),
 };
 let turn = 0;
 async function route() {
@@ -326,16 +327,7 @@ async function route() {
   }
 }
 
-const dark = matchMedia('(prefers-color-scheme: dark)');
-function theme(choice) {
-  localStorage.setItem('theme', choice);
-  document.documentElement.dataset.theme = choice === 'system' ? (dark.matches ? 'dark' : 'light') : choice;
-  for (const b of document.querySelectorAll('[data-theme-choice]')) b.setAttribute('aria-pressed', b.dataset.themeChoice === choice);
-}
-for (const b of document.querySelectorAll('[data-theme-choice]')) b.addEventListener('click', () => theme(b.dataset.themeChoice));
 for (const el of document.querySelectorAll('[data-icon]')) el.prepend(icon(el.dataset.icon));
-dark.addEventListener('change', () => theme(localStorage.getItem('theme') || 'dark'));
-theme(localStorage.getItem('theme') || 'dark');
 view.addEventListener('pointermove', (e) => {
   const card = e.target.closest?.('.panel');
   if (!card) return;

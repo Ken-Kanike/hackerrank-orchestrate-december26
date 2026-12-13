@@ -1,20 +1,14 @@
 # Token usage and cost
 
-Run that produced output.csv: `run_20261213T100735_a52bab`.
+Run that produced output.csv: `run_20261213T112008_788e39`.
 
 - Requests in the run: 500
-- Model calls: 0 (1 answers served from the disk cache)
+- Model calls: 0 (0 answers served from the disk cache)
 - Input tokens: 0; output tokens: 0; total: 0
 - Average tokens per request: 0.00
 - Estimated total cost: USD 0.0000; per request: USD 0.000000
 
-Per model, at list prices:
-
-| Model | Provider | Calls | Cache hits | Input | Output | USD |
-| --- | --- | --- | --- | --- | --- | --- |
-| openai/gpt-oss-120b | groq | 0 | 1 | 0 | 0 | 0.0000 |
-
-Cached answers cost nothing on reruns; a cold-cache run costs the totals of the first run.
+This run made **no model calls** (LLM_MODE=off): 0 input tokens, 0 output tokens, USD 0.
 
 ## One-time artwork checks
 

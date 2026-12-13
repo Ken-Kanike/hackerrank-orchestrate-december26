@@ -2,6 +2,10 @@
 
 ![Allocation Desk home page](docs/images/home.jpg)
 
+## 🔗 Live website: <https://allocation-desk-ne6g.onrender.com>
+
+Free hosting: the first visit after a quiet spell takes about a minute. To try the model steps, add your own key under **API keys**.
+
 **Allocation Desk decides where a client's next advertising dollar should go, and shows the evidence for every number.** It reads a client's question, gathers only the reports published by the decision date, checks each placement against the client's limits and creative rules, splits the budget, and records why. Money without enough evidence stays unallocated.
 
 Built for [HackerRank Orchestrate, December 2026](problem_statement.md): 500 scored requests across 30 client campaigns.
@@ -12,10 +16,47 @@ Built for [HackerRank Orchestrate, December 2026](problem_statement.md): 500 sco
 | Worked samples, allocations | **37 / 37** |
 | Worked samples, metric values / limit flags | **540 / 540** and **270 / 270** |
 | Budget funded / held back | $63,204 / $6,932 of $70,136 |
-| Automated tests | 204 passed, plus 3 live model tests |
-| Model tokens in the final run | 0 (one cached answer) |
+| Automated tests | 215 passed, plus 3 live model tests |
+| Model tokens in the final run | 0 |
 
 ![The agent working on a request](docs/images/agent-done.jpg)
+
+## Features
+
+**The agent**
+
+- Reads the client's question and campaign brief, including extra constraints written in plain text.
+- Uses only reports published on or before the request's cutoff, and counts the later ones it ignored.
+- Gates every ad and placement on eligibility, scope cap, ad limit, secondary limit and signed artwork rules.
+- Splits the budget best performer first; also handles whole blocks, reservations and fixed bundles.
+- Leaves unsupported money unallocated and says why.
+- Reports completed A/B tests arm by arm, and credits one creative element only when the arms differ in that element alone.
+- Proposes new tests with arms, fixed conditions, a switch rule, cost and budget fit.
+- States forecasts for block and reservation bookings, and best and worst-case rates when reviews are unresolved.
+- Recommends what to keep, edit or make, citing the timestamp, image detail or line of copy.
+
+**Proof**
+
+- Every number is computed by code; model answers are checked against quotes, numbers and IDs.
+- A separate evaluator with its own SQL gives one verdict per case.
+- A trace per case records all 18 steps.
+
+**The web app**
+
+- Agent console: watch a request run live, check five validations, approve and download the plan.
+- Batch runs with progress, and a sandbox to edit a case or upload your own placements (CSV or JSON).
+- Analytics, case browser, campaigns and creatives, experiments, evaluation.
+- **API key vault:** bring your own Groq or Gemini key (below).
+
+## Your own API keys
+
+The site owner's keys are never shared with visitors. Open **API keys**, enter a Groq or Gemini key and a passcode of at least 8 characters, then pick **Rules + AI, my keys** in the agent console.
+
+![API keys page](docs/images/keys.jpg)
+
+- The keys are encrypted in your browser (AES-256-GCM, PBKDF2 with 600,000 rounds) and only the encrypted form is stored.
+- Unlocked keys stay in memory and lock after 15 idle minutes or a reload. You can test, lock or delete them.
+- For a run they are sent over HTTPS, used by that run alone, and never stored, logged or cached by the server.
 
 ## The idea
 
@@ -135,3 +176,7 @@ No API key is needed: without keys the run is deterministic and reproduces the s
 | [`dataset/`](dataset/) | Challenge inputs (synthetic), unchanged |
 
 Challenge rules: [problem statement](problem_statement.md), [submission guide](SUBMISSION.md), [agent trace instructions](agent_trace_instructions.md).
+
+## License
+
+[MIT](LICENSE) © 2026 [Junaid Shaikh](https://github.com/Ken-Kanike). The challenge dataset and documents are HackerRank's and are not covered.

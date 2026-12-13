@@ -20,6 +20,8 @@ code/.venv/Scripts/python -m pip install -r code/requirements.txt   # Linux/macO
 
 API keys are optional. To use models, copy `code/.env.example` to `code/.env` and set `GROQ_API_KEYS` / `GEMINI_API_KEYS` (comma-separated; a rate-limited key cools down and the next is used).
 
+On the web app, visitors can use their own keys instead (**API keys** page): encrypted in the browser with a passcode, sent per run, never stored or logged by the server.
+
 ## Reproduce output.csv
 
 One command, from the checkout root:
@@ -72,7 +74,7 @@ request → rule reader + model reader → merge (quote, number, ID and wording 
 code/.venv/Scripts/python code/serve.py   # http://127.0.0.1:8000
 ```
 
-One process serves the API and the UI (no build step). Screens: home, agent console (one request, batch, your own data; live over WebSocket), analytics, cases, campaigns, experiments, evaluation. Design notes: [DESIGN.md](DESIGN.md). With `--host 0.0.0.0`, set `ADMIN_TOKEN` first, or batch runs and model calls stay disabled.
+One process serves the API and the UI (no build step). Screens: home, agent console (one request, batch, your own data; live over WebSocket), analytics, cases, campaigns, experiments, evaluation, API keys. Design notes: [DESIGN.md](DESIGN.md). With `--host 0.0.0.0`, set `ADMIN_TOKEN` first, or batch runs and model calls stay disabled.
 
 ## Docker and Render
 
