@@ -74,6 +74,24 @@ code/.venv/Scripts/python code/serve.py   # http://127.0.0.1:8000
 
 One process serves the API and the UI (no build step). Screens: home, agent console (one request, batch, your own data; live over WebSocket), analytics, cases, campaigns, experiments, evaluation. Design notes: [DESIGN.md](DESIGN.md). With `--host 0.0.0.0`, set `ADMIN_TOKEN` first, or batch runs and model calls stay disabled.
 
+## Docker and Render
+
+Run from the repository root (the image needs `dataset/`):
+
+```bash
+docker build -f code/Dockerfile -t allocation-desk .
+docker run -p 8000:8000 allocation-desk                        # add --env-file code/.env for model keys
+```
+
+The build rebuilds `output.csv` and the traces with the deterministic path, so the container shows the published results without keys. `render.yaml` (repository root) describes a free Render web service:
+
+```bash
+render login && render workspace set
+render blueprints validate ./render.yaml
+```
+
+Create the service once from the Render dashboard (**New > Blueprint**, pick this repository), which reads `render.yaml`. Later deploys: `render deploys create <service-id> --wait`. Set the keys as secrets in the dashboard; `ADMIN_TOKEN` is generated there and unlocks batch runs and model calls. The free plan sleeps after 15 idle minutes and loses new run results on restart.
+
 ## Tests
 
 ```bash

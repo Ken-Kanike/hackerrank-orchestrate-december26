@@ -11,7 +11,7 @@ The agent, evaluator, API, web UI and tests are complete. The final run solved 5
 | Run ID | `run_20261213T100735_a52bab` |
 | Rows | 500, header and JSON contract pass |
 | `output.csv` SHA-256 | `9885a99324690619b60a07e0cc2c8b669b8dc3873baa9d2c440e3ee29aedaddc` |
-| Reproducibility | byte-identical with models on, models off, and in a fresh virtual environment |
+| Reproducibility | byte-identical with models on, models off, and in a clean Docker build |
 | Traces | 500 files; all 18 steps `ok` in every case |
 | Model calls | 0 (one cached reader answer) |
 
@@ -43,7 +43,7 @@ Budget across the 500: $70,136 reviewed, $63,204 funded (90.1%), $6,932 held bac
 | `ruff` | clean |
 | Analysis audit (`audit/verify.py`) | 47 measured, 26 derived, 7 mismatches all resolved, 3 interpretations |
 | Browser pass (Playwright) | every screen and one live agent run, no console errors; no mobile overflow |
-| Clean-environment install and run | passed |
+| Clean-environment install and run | passed (Docker build, Linux) |
 
 ## 5. Problem statement coverage
 
@@ -75,7 +75,8 @@ See the diagrams in [README.md](README.md). Layers: web UI and CLI → FastAPI s
 
 | Step | Status |
 | --- | --- |
-| Deploy (Dockerfile, hosting) | next phase |
+| Docker image | built and tested locally |
+| Deploy to Render | waiting for the code to be pushed to GitHub |
 | Decide whether to untrack `log.txt` (tracked against `AGENTS.md`) | needs approval |
 | Build `code.zip`, extract elsewhere, rerun | to do after deployment changes |
 | Secret scan of staged files, traces and `log.txt` | to do at packaging |

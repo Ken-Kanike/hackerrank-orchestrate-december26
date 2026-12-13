@@ -1,0 +1,16 @@
+# Only code/ and dataset/ go into the image.
+*
+!code
+!dataset
+code/.env
+code/.env.*
+code/.venv
+code/.cache
+code/runs
+code/tests
+code/traces/*.jsonl
+code/.pytest_cache
+code/.ruff_cache
+code/.coverage
+**/__pycache__
+**/*.pyc

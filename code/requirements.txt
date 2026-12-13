@@ -12,6 +12,7 @@ python-dotenv==1.2.2
 groq==1.1.2
 google-genai==1.62.0
 # Creative inspection (Phase 6; imported lazily)
+numpy==1.26.4  # opencv 4.9 does not import with NumPy 2
 opencv-python-headless==4.9.0.80
 pillow==12.3.0
 pyyaml==6.0.3

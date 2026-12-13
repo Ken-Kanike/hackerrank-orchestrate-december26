@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: allocation-desk
+    runtime: docker
+    plan: free
+    dockerfilePath: ./code/Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/health
+    envVars:
+      - key: ADMIN_TOKEN # allows batch runs and model calls from the UI
+        generateValue: true
+      - key: LLM_MODE # falls back to rules only when no key is set
+        value: auto
+      - key: GROQ_API_KEYS
+        sync: false
+      - key: GEMINI_API_KEYS
+        sync: false
