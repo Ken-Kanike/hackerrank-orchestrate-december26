@@ -131,3 +131,11 @@ def test_report_whatif_and_verdicts(client) -> None:  # type: ignore[no-untyped-
     what = client.post("/api/whatif", json={"case_id": "case_36", "budget_usd": 0, "secondary_limit_pct": 5}).json()
     assert what["record"]["allocations"] == []
     assert client.get("/api/verdicts").status_code == 200
+
+
+def test_security_headers_and_no_secret_files(client) -> None:  # type: ignore[no-untyped-def]
+    r = client.get("/api/meta")
+    assert r.headers["cache-control"] == "no-store" and r.headers["x-frame-options"] == "DENY"
+    assert "t0ken-for-tests" not in r.text
+    for path in ("/.env", "/../.env", "/%2e%2e/%2e%2e/.env", "/api/media/..%2f..%2f.env/0"):
+        assert client.get(path).status_code in (404, 422), path

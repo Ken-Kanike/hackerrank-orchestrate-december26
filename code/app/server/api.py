@@ -61,6 +61,7 @@ def create_app(settings: Settings | None = None, local_writes: bool = False) -> 
     app.state.local_writes = local_writes
     app.state.plans = {}
     app.state.plan_limiter = RateLimiter(settings.plan_rate_limit_per_min)
+    app.state.report_limiter = RateLimiter(settings.plan_rate_limit_per_min * 5)
     errors.install(app)
     if settings.cors_origins:
         app.add_middleware(CORSMiddleware, allow_origins=settings.cors_origins, allow_methods=["GET", "POST"],
@@ -77,6 +78,13 @@ def create_app(settings: Settings | None = None, local_writes: bool = False) -> 
             request_id_var.reset(token)
         response.headers["x-request-id"] = rid
         response.headers["x-content-type-options"] = "nosniff"
+        response.headers["x-frame-options"] = "DENY"
+        response.headers["referrer-policy"] = "no-referrer"
+        response.headers["permissions-policy"] = "camera=(), microphone=(), geolocation=()"
+        if request.url.scheme == "https":
+            response.headers["strict-transport-security"] = "max-age=31536000"
+        if request.url.path.startswith("/api") and not request.url.path.startswith("/api/media"):
+            response.headers["cache-control"] = "no-store"
         if not request.url.path.startswith(("/api", "/docs", "/redoc", "/openapi")):
             response.headers["content-security-policy"] = CSP
             response.headers["cache-control"] = "no-cache"

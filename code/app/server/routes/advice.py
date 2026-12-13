@@ -33,6 +33,7 @@ async def _solve(st: Any, repo: Any, case_id: str) -> dict[str, Any]:
 async def report(request: Request, case_id: str) -> dict[str, Any]:
     st = request.app.state
     check_case(st.repo, case_id)
+    st.report_limiter.check(request.client.host if request.client else "unknown")
     return (await _solve(st, st.repo, case_id))["report"]
 
 

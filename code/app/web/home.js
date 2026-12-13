@@ -3,6 +3,7 @@ import { h, icon, usd, int, table, verdictChip } from './ui.js';
 import { SCENE_URL } from './scene.js';
 import { animate } from './motion.js';
 import { reveal } from './reveal.js';
+import { dotMark } from './dotmark.js';
 
 const FEATURES = [
   ['FileSearch', 'Retrieve', 'The client brief, the placements it may use, and every report dated on or before the cutoff.', '#/campaigns'],
@@ -44,6 +45,7 @@ function footer() {
   const out = (href, text) => h('a', { href, target: '_blank', rel: 'noopener noreferrer' }, text);
   const column = (title, ...links) => h('div', null, h('h3', null, title), ...links);
   return h('footer', { class: 'foot' },
+    dotMark(),
     column('Allocation Desk', h('p', null, 'A campaign budget agent that shows its proof. Built for HackerRank Orchestrate, December 2026, on synthetic data.')),
     column('Product', h('a', { href: '#/console' }, 'Agent console'), h('a', { href: '#/evaluation' }, 'Evaluation'), h('a', { href: '#/keys' }, 'Your API keys')),
     column('Junaid Shaikh', out(GITHUB, 'GitHub: Ken-Kanike'), out(REPO, 'Source code'), h('a', { href: '/LICENSE.txt', target: '_blank' }, 'MIT License')),

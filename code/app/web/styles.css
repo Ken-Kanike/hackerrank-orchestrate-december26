@@ -14,8 +14,6 @@ svg.lucide{width:16px;height:16px;flex:none;stroke-width:1.7}
 main{margin-left:216px;padding:28px 34px 80px;outline:none;max-width:1560px}
 .brand{display:flex;align-items:center;gap:10px;font-family:Manrope,sans-serif;font-size:15.5px;padding:0 8px;margin-bottom:28px}
 .brand b{font-weight:700;margin-left:1px}
-.mark{width:26px;height:26px;border-radius:8px;background:var(--accent);position:relative}
-.mark::after{content:"";position:absolute;inset:8px;border:2px solid var(--on-accent);border-radius:3px;transform:rotate(45deg)}
 nav{display:flex;flex-direction:column;gap:2px}
 nav a{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;color:var(--mute);font-weight:500}
 nav a:hover{color:var(--fg);background:var(--surface2)}
@@ -218,3 +216,6 @@ img.arc{object-fit:cover}
 input[type=range]{width:240px;padding:0;accent-color:var(--accent)}
 #print{display:none}
 @media print{body>*:not(#print){display:none!important}#print{display:block;padding:0 12px}body,#print *{background:#fff!important;color:#000!important}#print th,#print td{border-color:#999}}
+.mark{width:34px;height:20px;flex:none}
+.dotmark{grid-column:1/-1;width:100%;max-width:560px;height:auto;aspect-ratio:458/270;justify-self:center}
+@media print{.dotmark{display:none}}

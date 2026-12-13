@@ -8,7 +8,7 @@ The agent, evaluator, API, web UI and tests are complete. The final run solved 5
 
 | Item | Value |
 | --- | --- |
-| Run ID | `run_20261213T112008_788e39` |
+| Run ID | `run_20261213T115344_0731de` |
 | Rows | 500, header and JSON contract pass |
 | `output.csv` SHA-256 | `385c42973323a0be59b51ff1cc024f3fc438ed3de43467d90c00c75b624f4e8e` |
 | Reproducibility | byte-identical with models on, models off, and in a clean Docker build |
@@ -37,7 +37,7 @@ Budget across the 500: $70,136 reviewed, $63,204 funded (90.1%), $6,932 held bac
 
 | Check | Result |
 | --- | --- |
-| `pytest` (unit, API, system, web) | 217 passed, 3 skipped |
+| `pytest` (unit, API, system, web) | 218 passed, 3 skipped |
 | Live model tests (`RUN_LIVE=1`) | 3 passed |
 | Line coverage of `code/app` | 86% |
 | `ruff` | clean |
@@ -79,9 +79,9 @@ See the diagrams in [README.md](README.md). Layers: web UI and CLI → FastAPI s
 | Docker image | built and tested locally |
 | Deploy to Render (free plan) | live and tested: <https://allocation-desk-ne6g.onrender.com> |
 | Decide whether to untrack `log.txt` (tracked against `AGENTS.md`) | needs approval |
-| Build `code.zip`, extract elsewhere, rerun | to do after deployment changes |
-| Secret scan of staged files, traces and `log.txt` | to do at packaging |
-| Export `agent-trace.zip` after sessions close; build `chat_transcript.zip` | to do |
+| Build `code.zip`, extract elsewhere, rerun | done: byte-identical `output.csv` |
+| Secret scan of staged files, traces and `log.txt` | done: nothing found |
+| Export `agent-trace.zip`; build `chat_transcript.zip` | built; rebuild if the session continues |
 | Check upload slots and deadline on the challenge page | to do |
 
 Full checklist: [plan.md](plan.md) section 21.

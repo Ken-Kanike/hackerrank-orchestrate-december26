@@ -56,6 +56,10 @@ export const table = (cols, rows) => h('div', { class: 'scroll' }, h('table', nu
 export const field = (label, control) => h('label', { class: 'field' }, h('span', null, label), control);
 export const option = (v, text = v) => h('option', { value: v }, text);
 
+// Held in memory only, so it never shows in the browser's storage panel. A reload forgets it.
+let adminToken = '';
+sessionStorage.removeItem('token');
+
 /** Model mode, with the admin token or the visitor's own keys. `own: false` hides the second (batch runs). */
 export function llmControls({ own = true } = {}) {
   const stored = sessionStorage.getItem('mode');
@@ -63,11 +67,11 @@ export function llmControls({ own = true } = {}) {
   const mode = h('select', null, option('off', 'Rules only (free)'), own ? option('mine', 'Rules + AI, my keys') : null,
     option('auto', 'Rules + AI, server keys'), option('required', 'AI required, server keys'));
   mode.value = start;
-  const token = h('input', { type: 'password', placeholder: 'site owner only', autocomplete: 'off', value: sessionStorage.getItem('token') || '' });
+  const token = h('input', { type: 'password', placeholder: 'site owner only', autocomplete: 'off', value: adminToken });
   const tokenField = field('Admin token', token);
-  const show = () => { tokenField.style.display = mode.value === 'mine' || mode.value === 'off' ? 'none' : ''; };
+  const show = () => { tokenField.style.display = own && (mode.value === 'mine' || mode.value === 'off') ? 'none' : ''; };
   mode.addEventListener('change', () => { sessionStorage.setItem('mode', mode.value); show(); });
-  token.addEventListener('input', () => sessionStorage.setItem('token', token.value));
+  token.addEventListener('input', () => { adminToken = token.value; });
   show();
   /** What a run sends. Throws when "my keys" is chosen but the vault is locked. */
   const params = () => {
@@ -79,6 +83,6 @@ export function llmControls({ own = true } = {}) {
   return { mode, token, params, nodes: [field('Engine mode', mode), tokenField] };
 }
 export const authHeaders = () => {
-  const t = sessionStorage.getItem('token');
+  const t = adminToken;
   return { 'Content-Type': 'application/json', ...(t ? { Authorization: 'Bearer ' + t } : {}) };
 };

@@ -1,3 +1,5 @@
+<p align="center"><img src="code/app/web/logo.svg" alt="Allocation Desk logo" width="180"></p>
+
 # Allocation Desk: a campaign budget agent that shows its proof
 
 ![Allocation Desk home page](docs/images/home.jpg)
@@ -16,7 +18,7 @@ Built for [HackerRank Orchestrate, December 2026](problem_statement.md): 500 sco
 | Worked samples, allocations | **37 / 37** |
 | Worked samples, metric values / limit flags | **540 / 540** and **270 / 270** |
 | Budget funded / held back | $63,204 / $6,932 of $70,136 |
-| Automated tests | 217 passed, plus 3 live model tests |
+| Automated tests | 218 passed, plus 3 live model tests |
 | Model tokens in the final run | 0 |
 
 ![The agent working on a request](docs/images/agent-done.jpg)
@@ -53,6 +55,7 @@ Built for [HackerRank Orchestrate, December 2026](problem_statement.md): 500 sco
 - Agent console: watch a request run live, check five validations, approve and download the plan.
 - Batch runs with progress, and a sandbox to edit a case or upload your own placements (CSV or JSON).
 - Analytics, case browser, campaigns and creatives, experiments, evaluation.
+- Demo data in one click for the batch and custom panels, built from the released dataset.
 - **API key vault:** bring your own Groq or Gemini key (below).
 
 ## Your own API keys
@@ -64,6 +67,8 @@ The site owner's keys are never shared with visitors. Open **API keys**, enter a
 - The keys are encrypted in your browser (AES-256-GCM, PBKDF2 with 600,000 rounds) and only the encrypted form is stored.
 - Unlocked keys stay in memory and lock after 15 idle minutes or a reload. You can test, lock or delete them.
 - For a run they are sent over HTTPS, used by that run alone, and never stored, logged or cached by the server.
+- Your own browser's network tab shows your own key, as with any web app. No one else's key reaches the browser.
+- API responses are not cached, security headers are set and the admin token is held in memory only.
 
 ## The idea
 

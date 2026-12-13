@@ -6,6 +6,7 @@ import { home } from './home.js';
 import { keysPage } from './keys.js';
 import { reportFor } from './report.js';
 import { reviewPage } from './review.js';
+import { demoButtons, batchPreview } from './demo.js';
 import { analytics, campaigns, experiments, evaluation } from './pages.js';
 import { dropZone, rowsFromCsv, download, CSV_COLUMNS } from './files.js';
 
@@ -108,7 +109,7 @@ async function single(id) {
 // ---------------------------------------------------------------- sandbox
 async function custom(id) {
   const ids = await caseIds();
-  const base = id && ids.includes(id) ? id : ids[0];
+  const base = id && ids.includes(id) ? id : ids.includes('case_36') ? 'case_36' : ids[0];
   const t = await get(`/sandbox/${base}`);
   const engine = liveEngine();
   const r = t.request;
@@ -192,6 +193,7 @@ async function custom(id) {
     field('Start from', h('select', { value: base, onchange: (e) => { location.hash = `#/console/custom/${e.target.value}`; } }, ids.map((x) => option(x)))),
     h('button', { class: 'btn ghost', onclick: () => route() }, 'Reset')))),
   panel('Upload data', dropZone('Drop a CSV of new placements, or an exported case (.json)', '.csv,.json', importFile),
+    demoButtons(t, base, (name, text) => { added.length = 0; addedBody.replaceChildren(); importFile(name, text); toast('Demo data loaded. Scroll down and press Get verdict.'); }),
     h('div', { class: 'row', style: 'margin-top:10px' },
       h('button', { class: 'btn ghost small', onclick: () => download('placements_template.csv', `${CSV_COLUMNS.join(',')}\n${t.ads[0] || 'ad_1'},New area,,500,100,1,100\n`, 'text/csv') }, 'CSV template'),
       h('button', { class: 'btn ghost small', onclick: () => download(`${base}_custom.json`, JSON.stringify(payload(), null, 2), 'application/json') }, 'Export this case'),
@@ -275,6 +277,7 @@ async function runs() {
     } catch (err) { toast(err.message); }
     button.disabled = false;
   }
+  const scored = (await get('/cases?split=scored&size=500')).items.map((x) => x.case_id);
   const all = await list();
   const active = all.find((r) => ['queued', 'running'].includes(r.status));
   if (active) watch(active);
@@ -287,7 +290,8 @@ async function runs() {
         only.value = ids.join(',');
         toast(`${ids.length} case IDs loaded from ${name}.`);
       })),
-      h('p', { class: 'muted', style: 'margin-top:10px' }, 'A finished run offers its own output.csv. The submitted file is not overwritten.')),
+      h('p', { class: 'muted', style: 'margin-top:10px' }, 'Start run is for the site owner (admin token). A finished run offers its own output.csv; the submitted file is not overwritten.')),
+    batchPreview(only, scored),
     card('Agent at work', 'Cpu', null, board.el), status, history] };
 }
 

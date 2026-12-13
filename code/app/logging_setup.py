@@ -20,7 +20,7 @@ node_var: contextvars.ContextVar[str | None] = contextvars.ContextVar("node", de
 _SECRET_PATTERNS = [
     re.compile(r"gsk_[A-Za-z0-9]{8,}"),  # Groq keys
     re.compile(r"AIza[0-9A-Za-z_\-]{20,}"),  # Google keys
-    re.compile(r"sk-[A-Za-z0-9_\-]{16,}"),  # generic sk- keys
+    re.compile(r"(?:sk-|AQ\.)[A-Za-z0-9_\-]{16,}"),  # generic sk- keys and newer Google keys
     re.compile(r"(?i)bearer\s+[A-Za-z0-9._\-]{8,}"),
     re.compile(r"(?i)(api[_-]?key|token|secret|password)(\"?\s*[:=]\s*\"?)([^\s\"',}]{6,})"),
 ]
