@@ -29,7 +29,8 @@ log = logging.getLogger(__name__)
 # only the scene file itself comes from Spline.
 CSP = ("default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; "
        "img-src 'self' data: blob:; media-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; "
-       "connect-src 'self' data: blob: https://prod.spline.design; frame-ancestors 'none'")
+       "connect-src 'self' data: blob: https://prod.spline.design; frame-src https://my.spline.design; "
+       "frame-ancestors 'none'")
 
 
 def create_app(settings: Settings | None = None, local_writes: bool = False) -> FastAPI:

@@ -4,7 +4,8 @@ Backend and frontend complete and tested. Run: `code\.venv\Scripts\python code\s
 
 ## Frontend (redesign)
 - [x] New theme, fonts, icons, light and dark
-- [x] Landing with interactive 3D scene (21st.dev's Spline scene)
+- [x] Graphite and green theme, sidebar only, new landing with built-in arc
+- [x] Landing hero is the render of your Eternal ARC Spline frame (click toggles grey and green); home page has more sections
 - [x] Agent console: chip board, task, activity, inspector, validation and approval, batch, own data
 - [x] Analytics (8 charts), Cases, Campaigns, Experiments, Evaluation
 - [x] Tests and browser pass with no console errors

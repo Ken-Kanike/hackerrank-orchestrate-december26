@@ -1,13 +1,13 @@
 # UI design
 
-Theme: warm near-black with one amber accent, hairline borders, Space Grotesk headings and Inter text. Light theme: warm paper.
+Theme: warm graphite with one green accent, hairline borders, Manrope type. Light theme: warm paper.
 
 ## Architecture
 
 ```
 browser (ES modules, no build step)           one FastAPI process
   app.js     router, console tabs, cases      REST  /api/cases, /published, /insights, /campaigns, /sandbox, /runs
-  home.js    landing, Spline 3D scene         WS    /api/ws/plan, /api/ws/runs/{id}
+  home.js    landing, arc hero (scene.js)    WS    /api/ws/plan, /api/ws/runs/{id}
   hub.js     agent chip and its modules
   engine.js  live run, validation, confirmation
   pages.js   analytics, campaigns, experiments, evaluation
@@ -31,4 +31,4 @@ The problem statement requires no UI. Each screen maps to a part of it.
 
 ## Third-party pieces
 
-ECharts (Apache-2.0), Lucide (ISC), Spline runtime, Inter and Space Grotesk (OFL), all served from `vendor/`. The 3D robot is the public Spline scene used by 21st.dev's "Spline Scene" component; it loads from prod.spline.design, so it needs a network connection. No React, shadcn or 21st.dev code is included.
+ECharts (Apache-2.0), Lucide (ISC), Spline runtime, Manrope (OFL), all served from `vendor/`. The landing page hero is the rendered image of an Eternal ARC Spline 2D frame (`vendor/arc.jpg`); a cursor glow and a press-to-green tint are CSS overlays. `web/motion.js` warps that image in WebGL to reproduce the ring and light motion of the frame. A 3D scene URL in `web/scene.js` would replace it. No React, shadcn or 21st.dev code is included.

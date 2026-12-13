@@ -19,7 +19,7 @@ export function charts() {
       axis.splitLine = { show: axis.type === 'value', lineStyle: { color: line, opacity: .5 } };
     }
     c.chart.setOption({
-      color: palette(), backgroundColor: 'transparent', textStyle: { fontFamily: 'Inter, sans-serif', color: fg },
+      color: palette(), backgroundColor: 'transparent', textStyle: { fontFamily: 'Manrope, sans-serif', color: fg },
       tooltip: { backgroundColor: surface, borderColor: line, textStyle: { color: fg, fontSize: 12 }, renderMode: 'richText', ...option.tooltip },
       ...option, ...(option.legend ? { legend: { textStyle: { color: mute }, icon: 'roundRect', itemWidth: 10, itemHeight: 10, ...option.legend } } : {}),
     }, true);

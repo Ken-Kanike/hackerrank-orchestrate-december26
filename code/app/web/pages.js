@@ -55,7 +55,7 @@ export async function analytics(get) {
     tooltip: money,
     series: [{ type: 'treemap', roam: false, nodeClick: false, breadcrumb: { show: false }, left: 0, right: 0, top: 0, bottom: 0,
       label: { fontSize: 11, color: '#fff' }, itemStyle: { borderColor: t.token('--surface'), borderWidth: 2, gapWidth: 2 },
-      levels: [{ color: ['#c2560c', '#a3470d', '#8a5a12', '#1f7a57', '#2c5f96', '#5a43a0', '#9c3b35'] }],
+      levels: [{ color: ['#1f7a3a', '#2f6b4f', '#4d6b1f', '#1d6a66', '#3b5568', '#4a5054', '#27573f'] }],
       data: ranked(allocs(), (x) => x.brand, (v) => sum(v, (x) => x.usd)).map(([name, value]) => ({ name, value })) }],
   });
   const scatter = (t) => ({
@@ -93,7 +93,7 @@ export async function analytics(get) {
     top,
     h('div', { class: 'grid g21' },
       card('Budget flow by objective', 'Workflow', null, kit.add(flow, 'tall')),
-      card('Evaluator verdicts', 'ShieldCheck', null, kit.add(donut(() => ranked(rows(), (x) => x.verdict, (v) => v.length), (t) => [t.colors[2], t.colors[0], t.colors[5]]), 'tall'))),
+      card('Evaluator verdicts', 'ShieldCheck', null, kit.add(donut(() => ranked(rows(), (x) => x.verdict, (v) => v.length), (t) => [t.colors[2], t.token('--warn'), t.colors[5]]), 'tall'))),
     card('Funded and held back by question type', 'ChartColumnBig', null, kit.add(families, 'tall')),
     h('div', { class: 'grid g2' },
       card('Funded budget by client', 'LayoutGrid', null, kit.add(tree)),
