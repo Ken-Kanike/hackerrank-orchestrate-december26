@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from app.engine.graph import Graph
-from app.nodes.ai import ConstraintMerge, LLMReader, Reviewer, Vision, Writer
+from app.nodes.ai import ConstraintMerge, LLMReader, NoteInterpreter, Reviewer, Vision, Writer
 from app.nodes.deterministic import (
     AssembleRow,
     CaseFactsNode,
@@ -21,6 +21,6 @@ from app.nodes.deterministic import (
 
 
 def build_default_graph() -> Graph:
-    nodes = [LoadRequest(), LoadBrief(), RegexReader(), LLMReader(), ConstraintMerge(), FamilyRouter(), CaseFactsNode(), Vision(), Policy(), Creative(),
+    nodes = [LoadRequest(), LoadBrief(), RegexReader(), LLMReader(), ConstraintMerge(), FamilyRouter(), NoteInterpreter(), CaseFactsNode(), Vision(), Policy(), Creative(),
              Comparisons(), Evidence(), TemplateWriter(), AssembleRow(), Writer(), Reviewer(), Validator()]
     return Graph("default", nodes)

@@ -72,9 +72,9 @@ class FamilyRouter(Node):
 
 @register
 class CaseFactsNode(Node):
-    name, kind, requires, provides = "case_facts", "fact", ("case_id", "constraints"), "facts"
+    name, kind, requires, provides = "case_facts", "fact", ("case_id", "constraints", "note_classes"), "facts"
 
-    async def run(self, ctx: RunContext, case_id: str, constraints: Any) -> Any:  # type: ignore[override]
+    async def run(self, ctx: RunContext, case_id: str, constraints: Any, note_classes: Any) -> Any:  # type: ignore[override]
         return gather(ctx.repo, case_id, constraints)
 
     def digest(self, v: Any) -> Any:

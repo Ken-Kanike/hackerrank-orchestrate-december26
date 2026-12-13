@@ -36,7 +36,7 @@ class Settings(BaseSettings):
 
     # LLM (Phase 6). Off until the AI brain is integrated.
     llm_mode: Literal["off", "auto", "required"] = "off"
-    llm_provider: Literal["groq", "gemini", "fake"] = "groq"
+    llm_provider: Literal["groq", "gemini", "opencode", "fake"] = "groq"
     groq_api_key: SecretStr | None = None
     gemini_api_key: SecretStr | None = None
     groq_api_keys: SecretStr | None = None  # comma-separated, rotated on rate limit / rejection
@@ -48,6 +48,9 @@ class Settings(BaseSettings):
     model_writer: str = "openai/gpt-oss-20b"
     model_vision: str = "qwen/qwen3.8-27b"
     model_judge: str = "openai/gpt-oss-120b"
+    opencode_enabled: bool = False  # local testing only: route through the OpenCode CLI
+    opencode_model: str = "opencode/mimo-v2.6-flash-free"
+    opencode_max_calls: int = Field(default=40, ge=0)  # per process, to protect the account quota
     llm_writer: bool = False  # rewrite the template rationale with a model; off saves most tokens
     llm_concurrency: int = Field(default=4, ge=1, le=64)
 
@@ -74,6 +77,8 @@ class Settings(BaseSettings):
 
     def keys_for(self, provider: str) -> list[str]:
         """All configured keys for a provider, in order, without duplicates."""
+        if provider == "opencode":  # no key: the CLI uses its own login
+            return ["cli"] if self.opencode_enabled else []
         raw: list[str] = []
         for v in (getattr(self, f"{provider}_api_keys"), getattr(self, f"{provider}_api_key")):
             if v is not None:

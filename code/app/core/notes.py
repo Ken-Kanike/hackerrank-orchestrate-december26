@@ -9,10 +9,12 @@ unseen text (Phase 6 sends it to the LLM note interpreter).
 
 from __future__ import annotations
 
+import json
 import re
 from dataclasses import dataclass, field
 from decimal import Decimal
 from enum import StrEnum
+from pathlib import Path
 
 
 class NoteClass(StrEnum):
@@ -61,13 +63,30 @@ _MEASUREMENT_RULES: list[tuple[NoteClass, re.Pattern[str]]] = [
 ]
 
 
+# Classes chosen by a model for text no rule recognises (app/ai/note_interpreter.py).
+STORE = Path(__file__).with_name("note_classes.json")
+
+
+def interpreted(kind: str, text: str) -> str | None:
+    if not STORE.is_file():
+        return None
+    return json.loads(STORE.read_text(encoding="utf-8")).get(kind, {}).get(text)
+
+
+def remember(kind: str, text: str, cls: str) -> None:
+    data = json.loads(STORE.read_text(encoding="utf-8")) if STORE.is_file() else {}
+    data.setdefault(kind, {})[text] = cls
+    STORE.write_text(json.dumps(data, indent=1, sort_keys=True, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
+
+
 def classify_measurement(text: str | None) -> NoteClass:
     if text is None or not text.strip():
         return NoteClass.NONE
     for cls, pat in _MEASUREMENT_RULES:
         if pat.search(text):
             return cls
-    return NoteClass.UNKNOWN
+    known = interpreted("measurement", text.strip())
+    return NoteClass(known) if known else NoteClass.UNKNOWN
 
 
 # Authority when two snapshots share a date (never happens in the shipped data
@@ -156,6 +175,8 @@ def classify_limit_reason(text: str) -> LimitNote:
         if pat.search(t):
             cls = c
             break
+    if cls == LimitClass.UNKNOWN and (known := interpreted("limit", t)):
+        cls = LimitClass(known)
     cross = bool(re.search(r"cross-check this unit against the same placement sign-off", t, re.I))
     supersedes = bool(re.search(r"supersedes it|superseded by|replaces the", t, re.I))
     is_superseded = bool(re.search(r"supersedes it\.?$|superseded by the signed", t, re.I))

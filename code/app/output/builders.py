@@ -20,6 +20,7 @@ from app.decision.creative import placement_rules, recommendations
 from app.decision.facts import CaseFacts
 from app.decision.findings import findings
 from app.decision.policy import Decision
+from app.output.testplan import design_test
 
 
 def _place(facts: CaseFacts, scope_id: str) -> str:
@@ -112,21 +113,14 @@ def build_analyzed(c: ComparisonResult, facts: CaseFacts) -> dict:
 def build_proposed(facts: CaseFacts, sheet: ConstraintSheet, decision: Decision) -> dict | None:
     if not (sheet.asks.proposed_test or sheet.test_prices is not None):
         return None
-    req = facts.request
-    held = ["audience", "placement", "offer", "spend per arm"]
-    if sheet.test_prices and sheet.test_prices.test_market_hint:
-        held.insert(0, f"{sheet.test_prices.test_market_hint} audience")
+    plan = design_test(facts, sheet, decision)
     entry: dict = {
         "status": "proposed",
         "comparison_id": None,
-        "arms": ["current version", "test version"],
-        "varied": ["the one element named in the request"],
-        "held_fixed": held,
-        "decision_rule": (
-            f"Switch if the test version improves {req.objective.replace('_', ' ')} for {req.success_event.replace('_', ' ')} "
-            f"and {req.secondary_metric.replace('_', ' ')} stays {req.secondary_operator} {render_number(req.secondary_limit_pct)}% "
-            "after both arms settle."
-        ),
+        "arms": plan.arms,
+        "varied": plan.varied,
+        "held_fixed": plan.held_fixed,
+        "decision_rule": plan.decision_rule,
     }
     tc = decision.test
     if tc is not None:

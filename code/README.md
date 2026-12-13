@@ -67,3 +67,7 @@ python -m app.creative.library build
 ```
 
 The constraint reader calls a model only when the request has numbers the regex reader cannot account for. `LLM_WRITER=false` (default) keeps the template rationale.
+
+## Local testing through OpenCode
+
+Set `OPENCODE_ENABLED=true` to add the `opencode` CLI as the last fallback, or also `LLM_PROVIDER=opencode` to try it first. It uses the CLI's own login, so no key goes in `.env`. `OPENCODE_MODEL` picks the model and `OPENCODE_MAX_CALLS` caps calls per process. Each call runs in an empty temporary directory with every tool denied. Free models may keep or train on what they receive. Turn it off in production.

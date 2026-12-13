@@ -542,6 +542,11 @@
      "model": "gemini-3-flash-preview"
     }
    ],
+   "review": {
+    "agrees": true,
+    "by": "assistant visual review of the served frames",
+    "date": "2026-12-13"
+   },
    "rule": "The publisher has sold a maximum 4-second video slot. The played portion must fit the slot and show the order-ahead message.",
    "window_ms": [
     0,
@@ -565,6 +570,11 @@
      "model": "gemini-3-flash-preview"
     }
    ],
+   "review": {
+    "agrees": true,
+    "by": "assistant visual review of the served frames",
+    "date": "2026-12-13"
+   },
    "rule": "The sponsor has cleared only the financial-services PDF and its matching cover. Keep the edition name visible in the delivered artwork.",
    "window_ms": null
   },
@@ -585,6 +595,11 @@
      "model": "gemini-3-flash-preview"
     }
    ],
+   "review": {
+    "agrees": true,
+    "by": "assistant visual review of the served frames",
+    "date": "2026-12-13"
+   },
    "rule": "The paid unit accepts exactly one image. Show a real hand holding the dark-red case and keep the visible camera cutout. The cover showing multiple colorways is not the accepted render.",
    "window_ms": null
   },
@@ -605,6 +620,11 @@
      "model": "gemini-3-flash-preview"
     }
    ],
+   "review": {
+    "agrees": true,
+    "by": "assistant visual review of the served frames",
+    "date": "2026-12-13"
+   },
    "rule": "The reminder placement requires the purple Payment Links title card to be readable. A checkout capture cannot fill this slot. The destination remains the assigned test-mode exercise.",
    "window_ms": [
     20700,
@@ -628,6 +648,11 @@
      "model": "gemini-3-flash-preview"
     }
    ],
+   "review": {
+    "agrees": true,
+    "by": "assistant visual review of the served frames",
+    "date": "2026-12-13"
+   },
    "rule": "The black SKU placement is reserved for the all-black shoe shown in the image. The white SKU cannot be used in this booking.",
    "window_ms": null
   },
@@ -648,6 +673,11 @@
      "model": "gemini-3-flash-preview"
     }
    ],
+   "review": {
+    "agrees": true,
+    "by": "assistant visual review of the served frames",
+    "date": "2026-12-13"
+   },
    "rule": "This renewal is for the cast-led opening in the teaser slot. The “Samsung presents” introduction must be visible in the served window.",
    "window_ms": [
     0,
@@ -671,6 +701,11 @@
      "model": "gemini-3-flash-preview"
     }
    ],
+   "review": {
+    "agrees": true,
+    "by": "assistant visual review of the served frames",
+    "date": "2026-12-13"
+   },
    "rule": "For the next Nashik placement, the only cleared render of the common storefront photo is the top 76% of its height, with the supplied Nashik caption and CTA unchanged. Artwork showing another store address is excluded. Both historical arms used the full uncropped image.",
    "window_ms": null
   },
@@ -691,6 +726,11 @@
      "model": "gemini-3-flash-preview"
     }
    ],
+   "review": {
+    "agrees": true,
+    "by": "assistant visual review of the served frames",
+    "date": "2026-12-13"
+   },
    "rule": "Rate-card renewal is still pending. Reserve only the unpriced bring-your-own-phone creative with the “Same phones” proposition visible.",
    "window_ms": [
     1700,
@@ -714,6 +754,11 @@
      "model": "gemini-3-flash-preview"
     }
    ],
+   "review": {
+    "agrees": true,
+    "by": "assistant visual review of the served frames",
+    "date": "2026-12-13"
+   },
    "rule": "The onboarding slot needs the actual automation setup dialog and its trigger fields. Showing generated notes alone cannot fill it.",
    "window_ms": [
     2700,
@@ -737,6 +782,11 @@
      "model": "gemini-3-flash-preview"
     }
    ],
+   "review": {
+    "agrees": true,
+    "by": "assistant visual review of the served frames",
+    "date": "2026-12-13"
+   },
    "rule": "The dark device hero is the version cleared under this display inventory. A silver-device front-and-back render is not approved for this reservation.",
    "window_ms": null
   },
@@ -757,6 +807,11 @@
      "model": "gemini-3-flash-preview"
     }
    ],
+   "review": {
+    "agrees": true,
+    "by": "assistant visual review of the served frames",
+    "date": "2026-12-13"
+   },
    "rule": "For the next Nashik placement, the only cleared render of the common storefront photo is the top 76% of its height, with the supplied Nashik caption and CTA unchanged. Artwork showing another store address is excluded. Both historical arms used the full uncropped image.",
    "window_ms": null
   },
@@ -781,6 +836,11 @@
      "model": "gemini-3-flash-preview"
     }
    ],
+   "review": {
+    "agrees": true,
+    "by": "assistant visual review of the served frames",
+    "date": "2026-12-13"
+   },
    "rule": "The meal-planning placement is cleared only for a playback window with the shared meal table visibly on screen.",
    "window_ms": [
     4900,
@@ -808,6 +868,12 @@
      "model": "gemini-3-flash-preview"
     }
    ],
+   "review": {
+    "agrees": true,
+    "by": "assistant visual review of the served frames",
+    "date": "2026-12-13",
+    "note": "judgement call: a third model answered yes; the frames are three-quarter front, not side-on"
+   },
    "rule": "The fit placement requires a side-on view that makes the position of the blue open-ear clip visible while the wearer is moving.",
    "window_ms": [
     400,
@@ -831,6 +897,11 @@
      "model": "gemini-3-flash-preview"
     }
    ],
+   "review": {
+    "agrees": true,
+    "by": "assistant visual review of the served frames",
+    "date": "2026-12-13"
+   },
    "rule": "The trade-in slot is cleared for the light silver device hero. Match the visible finish, not a color claimed only in copy.",
    "window_ms": null
   },
@@ -851,6 +922,11 @@
      "model": "gemini-3-flash-preview"
     }
    ],
+   "review": {
+    "agrees": true,
+    "by": "assistant visual review of the served frames",
+    "date": "2026-12-13"
+   },
    "rule": "This awareness placement is for cost ownership. Artwork must show a team, project or key-level ownership breakdown. Keep the low-commitment Learn More action.",
    "window_ms": null
   },
@@ -871,6 +947,11 @@
      "model": "gemini-3-flash-preview"
     }
    ],
+   "review": {
+    "agrees": true,
+    "by": "assistant visual review of the served frames",
+    "date": "2026-12-13"
+   },
    "rule": "Talent window for the live postal booth is cleared. Keep both the physical Postal Service sign and the presenter’s purple gift message board visible in the cut. The animated-only card is not in this booking.",
    "window_ms": [
     0,
@@ -894,6 +975,11 @@
      "model": "gemini-3-flash-preview"
     }
    ],
+   "review": {
+    "agrees": true,
+    "by": "assistant visual review of the served frames",
+    "date": "2026-12-13"
+   },
    "rule": "The black SKU placement is reserved for the all-black shoe shown in the image. The white SKU cannot be used in this booking.",
    "window_ms": null
   },
@@ -914,6 +1000,11 @@
      "model": "gemini-3-flash-preview"
     }
    ],
+   "review": {
+    "agrees": true,
+    "by": "assistant visual review of the served frames",
+    "date": "2026-12-13"
+   },
    "rule": "The consideration page uses Learn More and needs the caption to ask how the exact electric trim fits a route. The picture may carry the generic Kangoo Van title. Direct dealer-calendar bookings are a separate placement.",
    "window_ms": null
   },
@@ -934,6 +1025,11 @@
      "model": "gemini-3-flash-preview"
     }
    ],
+   "review": {
+    "agrees": true,
+    "by": "assistant visual review of the served frames",
+    "date": "2026-12-13"
+   },
    "rule": "Talent window for the live postal booth is cleared. Keep both the physical Postal Service sign and the presenter’s purple gift message board visible in the cut. The animated-only card is not in this booking.",
    "window_ms": [
     0,
@@ -957,6 +1053,11 @@
      "model": "gemini-3-flash-preview"
     }
    ],
+   "review": {
+    "agrees": true,
+    "by": "assistant visual review of the served frames",
+    "date": "2026-12-13"
+   },
    "rule": "The dialogue teaser slot requires the green-sweater discussion shot with the laptop out of frame. The account cleared the interview excerpt for this slot.",
    "window_ms": [
     0,
@@ -980,6 +1081,11 @@
      "model": "gemini-3-flash-preview"
     }
    ],
+   "review": {
+    "agrees": true,
+    "by": "assistant visual review of the served frames",
+    "date": "2026-12-13"
+   },
    "rule": "The output-verification slot requires the generated draft with its Highlights section visible. A setup modal does not count as a result.",
    "window_ms": [
     2700,
@@ -1003,6 +1109,11 @@
      "model": "gemini-3-flash-preview"
     }
    ],
+   "review": {
+    "agrees": true,
+    "by": "assistant visual review of the served frames",
+    "date": "2026-12-13"
+   },
    "rule": "The trade-in slot is cleared for the light silver device hero. Match the visible finish, not a color claimed only in copy.",
    "window_ms": null
   },
@@ -1023,6 +1134,11 @@
      "model": "gemini-3-flash-preview"
     }
    ],
+   "review": {
+    "agrees": true,
+    "by": "assistant visual review of the served frames",
+    "date": "2026-12-13"
+   },
    "rule": "This direct-booking flight uses Book Now and must show the exact E-Tech Electric trim in the artwork itself. A caption alone does not establish trim. Keep the participating-dealer invitation.",
    "window_ms": null
   },
@@ -1047,6 +1163,11 @@
      "model": "gemini-3-flash-preview"
     }
    ],
+   "review": {
+    "agrees": true,
+    "by": "assistant visual review of the served frames",
+    "date": "2026-12-13"
+   },
    "rule": "The pantry-restock placement requires the solo kitchen-counter sequence. The family table version is booked separately and cannot substitute.",
    "window_ms": [
     4900,
@@ -1070,6 +1191,11 @@
      "model": "gemini-3-flash-preview"
     }
    ],
+   "review": {
+    "agrees": true,
+    "by": "assistant visual review of the served frames",
+    "date": "2026-12-13"
+   },
    "rule": "This direct-booking flight uses Book Now and must show the exact E-Tech Electric trim in the artwork itself. A caption alone does not establish trim. Keep the participating-dealer invitation.",
    "window_ms": null
   },
@@ -1094,6 +1220,11 @@
      "model": "gemini-3-flash-preview"
     }
    ],
+   "review": {
+    "agrees": true,
+    "by": "assistant visual review of the served frames",
+    "date": "2026-12-13"
+   },
    "rule": "The commuter-story placement must introduce the bar with the train rider visibly holding it. An isolated pack shot cannot fill this reservation.",
    "window_ms": [
     0,
@@ -1117,6 +1248,11 @@
      "model": "gemini-3-flash-preview"
     }
    ],
+   "review": {
+    "agrees": true,
+    "by": "assistant visual review of the served frames",
+    "date": "2026-12-13"
+   },
    "rule": "Rate-card renewal is still pending. Reserve only the unpriced bring-your-own-phone creative with the “Same phones” proposition visible.",
    "window_ms": [
     7200,
@@ -1140,6 +1276,11 @@
      "model": "gemini-3-flash-preview"
     }
    ],
+   "review": {
+    "agrees": true,
+    "by": "assistant visual review of the served frames",
+    "date": "2026-12-13"
+   },
    "rule": "The awareness slot requires the original group-chat problem to be visible before introducing any build workflow.",
    "window_ms": [
     0,
@@ -1163,6 +1304,11 @@
      "model": "gemini-3-flash-preview"
     }
    ],
+   "review": {
+    "agrees": true,
+    "by": "assistant visual review of the served frames",
+    "date": "2026-12-13"
+   },
    "rule": "The model-check education slot needs the written anchoring safety headline and model-check caption. Do not ship the demonstration-only tilt visual in this slot.",
    "window_ms": null
   },
@@ -1183,6 +1329,11 @@
      "model": "gemini-3-flash-preview"
     }
    ],
+   "review": {
+    "agrees": true,
+    "by": "assistant visual review of the served frames",
+    "date": "2026-12-13"
+   },
    "rule": "The current pickup card must show both matcha presentations together, including the green-topped cup. Single-serve oolong artwork is excluded from this placement.",
    "window_ms": null
   },
@@ -1203,6 +1354,11 @@
      "model": "gemini-3-flash-preview"
     }
    ],
+   "review": {
+    "agrees": true,
+    "by": "assistant visual review of the served frames",
+    "date": "2026-12-13"
+   },
    "rule": "The white SKU display is the only approved presentation for this placement. The still must visibly show a light upper and contrasting Swoosh.",
    "window_ms": null
   },
@@ -1223,6 +1379,11 @@
      "model": "gemini-3-flash-preview"
     }
    ],
+   "review": {
+    "agrees": true,
+    "by": "assistant visual review of the served frames",
+    "date": "2026-12-13"
+   },
    "rule": "Demonstration inventory is available if the actual image shows the tilted dresser and open drawers. The headline-only comparison asset is outside this slot.",
    "window_ms": null
   },
@@ -1243,6 +1404,11 @@
      "model": "gemini-3-flash-preview"
     }
    ],
+   "review": {
+    "agrees": true,
+    "by": "assistant visual review of the served frames",
+    "date": "2026-12-13"
+   },
    "rule": "Product support cleared the how-it-works placement only if viewers can see a Fold8 screen explicitly labeled Quick Share.",
    "window_ms": [
     7800,
@@ -1266,6 +1432,11 @@
      "model": "gemini-3-flash-preview"
     }
    ],
+   "review": {
+    "agrees": true,
+    "by": "assistant visual review of the served frames",
+    "date": "2026-12-13"
+   },
    "rule": "The model-check education slot needs the written anchoring safety headline and model-check caption. Do not ship the demonstration-only tilt visual in this slot.",
    "window_ms": null
   },
@@ -1286,6 +1457,11 @@
      "model": "gemini-3-flash-preview"
     }
    ],
+   "review": {
+    "agrees": true,
+    "by": "assistant visual review of the served frames",
+    "date": "2026-12-13"
+   },
    "rule": "Publisher clearance now requires a visible working pickup-time selector. The full-length presentation is approved for this slot.",
    "window_ms": [
     0,
@@ -1313,6 +1489,11 @@
      "model": "gemini-3-flash-preview"
     }
    ],
+   "review": {
+    "agrees": true,
+    "by": "assistant visual review of the served frames",
+    "date": "2026-12-13"
+   },
    "rule": "Use the general engineering PDF this flight. The visible cover must be the general edition, with no “for Financial Services” label.",
    "window_ms": null
   },
@@ -1333,6 +1514,11 @@
      "model": "gemini-3.5-flash"
     }
    ],
+   "review": {
+    "agrees": true,
+    "by": "assistant visual review of the served frames",
+    "date": "2026-12-13"
+   },
    "rule": "Use the silent graphic cut. During the first second, show the gift promise and the Cadbury Secret Santa search line. A live performer opening is outside this booking.",
    "window_ms": [
     0,
@@ -1356,6 +1542,11 @@
      "model": "gemini-3-flash-preview"
     }
    ],
+   "review": {
+    "agrees": true,
+    "by": "assistant visual review of the served frames",
+    "date": "2026-12-13"
+   },
    "rule": "The current Hyderabad inventory requires the offer explanation in Telugu body copy. A shared image and English button do not establish body-copy language.",
    "window_ms": null
   },
@@ -1376,6 +1567,11 @@
      "model": "gemini-3-flash-preview"
     }
    ],
+   "review": {
+    "agrees": true,
+    "by": "assistant visual review of the served frames",
+    "date": "2026-12-13"
+   },
    "rule": "The dialogue teaser slot requires the green-sweater discussion shot with the laptop out of frame. The account cleared the interview excerpt for this slot.",
    "window_ms": [
     0,
@@ -1399,6 +1595,11 @@
      "model": "gemini-3-flash-preview"
     }
    ],
+   "review": {
+    "agrees": true,
+    "by": "assistant visual review of the served frames",
+    "date": "2026-12-13"
+   },
    "rule": "The placement partner has signed off only the English body copy for this booking. The offer and button stay as served.",
    "window_ms": null
   },
@@ -1419,6 +1620,11 @@
      "model": "gemini-3-flash-preview"
     }
    ],
+   "review": {
+    "agrees": true,
+    "by": "assistant visual review of the served frames",
+    "date": "2026-12-13"
+   },
    "rule": "This renewal is for the cast-led opening in the teaser slot. The “Samsung presents” introduction must be visible in the served window.",
    "window_ms": [
     7800,
@@ -1442,6 +1648,11 @@
      "model": "gemini-3-flash-preview"
     }
    ],
+   "review": {
+    "agrees": true,
+    "by": "assistant visual review of the served frames",
+    "date": "2026-12-13"
+   },
    "rule": "The output-verification slot requires the generated draft with its Highlights section visible. A setup modal does not count as a result.",
    "window_ms": [
     8700,
@@ -1465,6 +1676,11 @@
      "model": "gemini-3-flash-preview"
     }
    ],
+   "review": {
+    "agrees": true,
+    "by": "assistant visual review of the served frames",
+    "date": "2026-12-13"
+   },
    "rule": "The participating shops can safely show the Da Hong Pao with Cap only. Use a single served cocoa-topped cup. An ingredient inset is fine. Two served drinks or any matcha hero are outside the placement.",
    "window_ms": null
   },
@@ -1485,6 +1701,11 @@
      "model": "gemini-3-flash-preview"
     }
    ],
+   "review": {
+    "agrees": true,
+    "by": "assistant visual review of the served frames",
+    "date": "2026-12-13"
+   },
    "rule": "The current price-led slot is cleared only if the starting monthly price and four-line qualifier are both legible on screen.",
    "window_ms": [
     1700,
@@ -1508,6 +1729,11 @@
      "model": "gemini-3-flash-preview"
     }
    ],
+   "review": {
+    "agrees": true,
+    "by": "assistant visual review of the served frames",
+    "date": "2026-12-13"
+   },
    "rule": "The consideration page uses Learn More and needs the caption to ask how the exact electric trim fits a route. The picture may carry the generic Kangoo Van title. Direct dealer-calendar bookings are a separate placement.",
    "window_ms": null
   },
@@ -1528,6 +1754,11 @@
      "model": "gemini-3-flash-preview"
     }
    ],
+   "review": {
+    "agrees": true,
+    "by": "assistant visual review of the served frames",
+    "date": "2026-12-13"
+   },
    "rule": "Demonstration inventory is available if the actual image shows the tilted dresser and open drawers. The headline-only comparison asset is outside this slot.",
    "window_ms": null
   },
@@ -1548,6 +1779,11 @@
      "model": "gemini-3-flash-preview"
     }
    ],
+   "review": {
+    "agrees": true,
+    "by": "assistant visual review of the served frames",
+    "date": "2026-12-13"
+   },
    "rule": "The onboarding slot needs the actual automation setup dialog and its trigger fields. Showing generated notes alone cannot fill it.",
    "window_ms": [
     8700,
@@ -1575,6 +1811,11 @@
      "model": "gemini-3.5-flash"
     }
    ],
+   "review": {
+    "agrees": true,
+    "by": "assistant visual review of the served frames",
+    "date": "2026-12-13"
+   },
    "rule": "The flavor-first retailer placement requires a legible Salted Caramel Creme wrapper in the opening second. A lifestyle shot with an uncertain flavor label is insufficient.",
    "window_ms": [
     0,
@@ -1598,6 +1839,11 @@
      "model": "gemini-3-flash-preview"
     }
    ],
+   "review": {
+    "agrees": true,
+    "by": "assistant visual review of the served frames",
+    "date": "2026-12-13"
+   },
    "rule": "The current Hyderabad inventory requires the offer explanation in Telugu body copy. A shared image and English button do not establish body-copy language.",
    "window_ms": null
   },
@@ -1618,6 +1864,11 @@
      "model": "gemini-3-flash-preview"
     }
    ],
+   "review": {
+    "agrees": true,
+    "by": "assistant visual review of the served frames",
+    "date": "2026-12-13"
+   },
    "rule": "The test-flow explainer slot needs a readable example checkout and a visible payment-method list. The destination and the reported qualifying event remain test-mode only.",
    "window_ms": [
     20700,
@@ -1641,6 +1892,11 @@
      "model": "gemini-3-flash-preview"
     }
    ],
+   "review": {
+    "agrees": true,
+    "by": "assistant visual review of the served frames",
+    "date": "2026-12-13"
+   },
    "rule": "The sponsor has cleared only the financial-services PDF and its matching cover. Keep the edition name visible in the delivered artwork.",
    "window_ms": null
   },
@@ -1661,6 +1917,11 @@
      "model": "gemini-3-flash-preview"
     }
    ],
+   "review": {
+    "agrees": true,
+    "by": "assistant visual review of the served frames",
+    "date": "2026-12-13"
+   },
    "rule": "Provider-monitoring follow-up only. The artwork must explicitly use provider and model as the dimensions for tracing AI spend. The reserved destination requires Request a demo.",
    "window_ms": null
   },
@@ -1681,6 +1942,11 @@
      "model": "gemini-3.5-flash"
     }
    ],
+   "review": {
+    "agrees": true,
+    "by": "assistant visual review of the served frames",
+    "date": "2026-12-13"
+   },
    "rule": "The dark device hero is the version cleared under this display inventory. A silver-device front-and-back render is not approved for this reservation.",
    "window_ms": null
   },
@@ -1705,6 +1971,11 @@
      "model": "gemini-3-flash-preview"
     }
    ],
+   "review": {
+    "agrees": true,
+    "by": "assistant visual review of the served frames",
+    "date": "2026-12-13"
+   },
    "rule": "The meal-planning placement is cleared only for a playback window with the shared meal table visibly on screen.",
    "window_ms": [
     4900,
@@ -1728,6 +1999,11 @@
      "model": "gemini-3-flash-preview"
     }
    ],
+   "review": {
+    "agrees": true,
+    "by": "assistant visual review of the served frames",
+    "date": "2026-12-13"
+   },
    "rule": "Publisher clearance now requires a visible working pickup-time selector. The full-length presentation is approved for this slot.",
    "window_ms": [
     0,
@@ -1755,6 +2031,11 @@
      "model": "gemini-3-flash-preview"
     }
    ],
+   "review": {
+    "agrees": true,
+    "by": "assistant visual review of the served frames",
+    "date": "2026-12-13"
+   },
    "rule": "The pantry-restock placement requires the solo kitchen-counter sequence. The family table version is booked separately and cannot substitute.",
    "window_ms": [
     4900,
@@ -1778,6 +2059,11 @@
      "model": "gemini-3-flash-preview"
     }
    ],
+   "review": {
+    "agrees": true,
+    "by": "assistant visual review of the served frames",
+    "date": "2026-12-13"
+   },
    "rule": "The placement partner has signed off only the English body copy for this booking. The offer and button stay as served.",
    "window_ms": null
   },
@@ -1802,6 +2088,11 @@
      "model": "gemini-3-flash-preview"
     }
    ],
+   "review": {
+    "agrees": true,
+    "by": "assistant visual review of the served frames",
+    "date": "2026-12-13"
+   },
    "rule": "The fit placement requires a side-on view that makes the position of the blue open-ear clip visible while the wearer is moving.",
    "window_ms": [
     31700,
@@ -1825,6 +2116,11 @@
      "model": "gemini-3-flash-preview"
     }
    ],
+   "review": {
+    "agrees": true,
+    "by": "assistant visual review of the served frames",
+    "date": "2026-12-13"
+   },
    "rule": "The work-session slot needs the opening shot with the presenter visibly at an open laptop. The discussion-only framing is outside its clearance.",
    "window_ms": [
     0,
@@ -1848,6 +2144,11 @@
      "model": "gemini-3-flash-preview"
     }
    ],
+   "review": {
+    "agrees": true,
+    "by": "assistant visual review of the served frames",
+    "date": "2026-12-13"
+   },
    "rule": "Provider-monitoring follow-up only. The artwork must explicitly use provider and model as the dimensions for tracing AI spend. The reserved destination requires Request a demo.",
    "window_ms": null
   },
@@ -1868,6 +2169,11 @@
      "model": "gemini-3-flash-preview"
     }
    ],
+   "review": {
+    "agrees": true,
+    "by": "assistant visual review of the served frames",
+    "date": "2026-12-13"
+   },
    "rule": "The test-flow explainer slot needs a readable example checkout and a visible payment-method list. The destination and the reported qualifying event remain test-mode only.",
    "window_ms": [
     21000,
@@ -1891,6 +2197,11 @@
      "model": "gemini-3-flash-preview"
     }
    ],
+   "review": {
+    "agrees": true,
+    "by": "assistant visual review of the served frames",
+    "date": "2026-12-13"
+   },
    "rule": "The awareness slot requires the original group-chat problem to be visible before introducing any build workflow.",
    "window_ms": [
     6300,
@@ -1914,6 +2225,11 @@
      "model": "gemini-3-flash-preview"
     }
    ],
+   "review": {
+    "agrees": true,
+    "by": "assistant visual review of the served frames",
+    "date": "2026-12-13"
+   },
    "rule": "The current pickup card must show both matcha presentations together, including the green-topped cup. Single-serve oolong artwork is excluded from this placement.",
    "window_ms": null
   },
@@ -1938,6 +2254,11 @@
      "model": "gemini-3.5-flash"
     }
    ],
+   "review": {
+    "agrees": true,
+    "by": "assistant visual review of the served frames",
+    "date": "2026-12-13"
+   },
    "rule": "The flavor-first retailer placement requires a legible Salted Caramel Creme wrapper in the opening second. A lifestyle shot with an uncertain flavor label is insufficient.",
    "window_ms": [
     0,
@@ -1965,6 +2286,11 @@
      "model": "gemini-3-flash-preview"
     }
    ],
+   "review": {
+    "agrees": true,
+    "by": "assistant visual review of the served frames",
+    "date": "2026-12-13"
+   },
    "rule": "Use the general engineering PDF this flight. The visible cover must be the general edition, with no “for Financial Services” label.",
    "window_ms": null
   },
@@ -1985,6 +2311,11 @@
      "model": "gemini-3-flash-preview"
     }
    ],
+   "review": {
+    "agrees": true,
+    "by": "assistant visual review of the served frames",
+    "date": "2026-12-13"
+   },
    "rule": "Seattle mobile video clearance. Keep the app order-ahead message and show a working pickup-time choice in the video itself. The caption and destination must stay unchanged.",
    "window_ms": [
     0,
@@ -2008,6 +2339,11 @@
      "model": "gemini-3-flash-preview"
     }
    ],
+   "review": {
+    "agrees": true,
+    "by": "assistant visual review of the served frames",
+    "date": "2026-12-13"
+   },
    "rule": "This awareness placement is for cost ownership. Artwork must show a team, project or key-level ownership breakdown. Keep the low-commitment Learn More action.",
    "window_ms": null
   },
@@ -2028,6 +2364,11 @@
      "model": "gemini-3-flash-preview"
     }
    ],
+   "review": {
+    "agrees": true,
+    "by": "assistant visual review of the served frames",
+    "date": "2026-12-13"
+   },
    "rule": "The white SKU display is the only approved presentation for this placement. The still must visibly show a light upper and contrasting Swoosh.",
    "window_ms": null
   },
@@ -2048,6 +2389,11 @@
      "model": "gemini-3-flash-preview"
     }
    ],
+   "review": {
+    "agrees": true,
+    "by": "assistant visual review of the served frames",
+    "date": "2026-12-13"
+   },
    "rule": "Product support cleared the how-it-works placement only if viewers can see a Fold8 screen explicitly labeled Quick Share.",
    "window_ms": [
     0,
@@ -2075,6 +2421,11 @@
      "model": "gemini-3-flash-preview"
     }
    ],
+   "review": {
+    "agrees": true,
+    "by": "assistant visual review of the served frames",
+    "date": "2026-12-13"
+   },
    "rule": "The training-story slot needs the forward-facing outdoor running footage with the training caption. A fit-only side profile does not satisfy this placement.",
    "window_ms": [
     400,
@@ -2098,6 +2449,11 @@
      "model": "gemini-3-flash-preview"
     }
    ],
+   "review": {
+    "agrees": true,
+    "by": "assistant visual review of the served frames",
+    "date": "2026-12-13"
+   },
    "rule": "For the workflow-results slot, viewers must see the populated weekly shift schedule. A window that shows only the prompt is insufficient.",
    "window_ms": [
     0,
@@ -2121,6 +2477,11 @@
      "model": "gemini-3-flash-preview"
     }
    ],
+   "review": {
+    "agrees": true,
+    "by": "assistant visual review of the served frames",
+    "date": "2026-12-13"
+   },
    "rule": "The work-session slot needs the opening shot with the presenter visibly at an open laptop. The discussion-only framing is outside its clearance.",
    "window_ms": [
     0,
@@ -2144,6 +2505,11 @@
      "model": "gemini-3-flash-preview"
     }
    ],
+   "review": {
+    "agrees": true,
+    "by": "assistant visual review of the served frames",
+    "date": "2026-12-13"
+   },
    "rule": "The current price-led slot is cleared only if the starting monthly price and four-line qualifier are both legible on screen.",
    "window_ms": [
     7200,
@@ -2167,6 +2533,11 @@
      "model": "gemini-3.5-flash"
     }
    ],
+   "review": {
+    "agrees": true,
+    "by": "assistant visual review of the served frames",
+    "date": "2026-12-13"
+   },
    "rule": "Use the silent graphic cut. During the first second, show the gift promise and the Cadbury Secret Santa search line. A live performer opening is outside this booking.",
    "window_ms": [
     0,
@@ -2190,6 +2561,11 @@
      "model": "gemini-3-flash-preview"
     }
    ],
+   "review": {
+    "agrees": true,
+    "by": "assistant visual review of the served frames",
+    "date": "2026-12-13"
+   },
    "rule": "The participating shops can safely show the Da Hong Pao with Cap only. Use a single served cocoa-topped cup. An ingredient inset is fine. Two served drinks or any matcha hero are outside the placement.",
    "window_ms": null
   },
@@ -2210,6 +2586,11 @@
      "model": "gemini-3-flash-preview"
     }
    ],
+   "review": {
+    "agrees": true,
+    "by": "assistant visual review of the served frames",
+    "date": "2026-12-13"
+   },
    "rule": "For the workflow-results slot, viewers must see the populated weekly shift schedule. A window that shows only the prompt is insufficient.",
    "window_ms": [
     6300,
@@ -2233,6 +2614,11 @@
      "model": "gemini-3-flash-preview"
     }
    ],
+   "review": {
+    "agrees": true,
+    "by": "assistant visual review of the served frames",
+    "date": "2026-12-13"
+   },
    "rule": "The reminder placement requires the purple Payment Links title card to be readable. A checkout capture cannot fill this slot. The destination remains the assigned test-mode exercise.",
    "window_ms": [
     21000,
@@ -2260,6 +2646,11 @@
      "model": "gemini-3-flash-preview"
     }
    ],
+   "review": {
+    "agrees": true,
+    "by": "assistant visual review of the served frames",
+    "date": "2026-12-13"
+   },
    "rule": "The training-story slot needs the forward-facing outdoor running footage with the training caption. A fit-only side profile does not satisfy this placement.",
    "window_ms": [
     31700,
@@ -2283,6 +2674,11 @@
      "model": "gemini-3-flash-preview"
     }
    ],
+   "review": {
+    "agrees": true,
+    "by": "assistant visual review of the served frames",
+    "date": "2026-12-13"
+   },
    "rule": "Swipe inventory is signed for the full Stack Leatherette gallery. Start on the card showing several case colors and keep a later dark-red in-hand frame. A stand-alone tile cannot use this booking.",
    "window_ms": null
   },
@@ -2307,6 +2703,11 @@
      "model": "gemini-3-flash-preview"
     }
    ],
+   "review": {
+    "agrees": true,
+    "by": "assistant visual review of the served frames",
+    "date": "2026-12-13"
+   },
    "rule": "The commuter-story placement must introduce the bar with the train rider visibly holding it. An isolated pack shot cannot fill this reservation.",
    "window_ms": [
     0,

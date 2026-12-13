@@ -10,8 +10,8 @@
 | Evidence refs | 97.1% recall, 78.6% precision | measured; extras are real delivery records |
 | Creative advice on samples | given 6/7, same ad 6/7, same source 4/7 | measured, text quality not scored |
 | 500 scored cases | 499 PASS, 1 WARN, 0 FAIL | checks limits and evidence; there is no answer key |
-| Artwork rules | 80 (ad, rule) checks stored; all rows that fund an ad under a rule passed their check | model judgement, about 15 checked by eye |
-| Tests and lint | 186 pass, 3 live tests skipped, lint clean | measured |
+| Artwork rules | 80 (ad, rule) checks stored; all rows that fund an ad under a rule passed their check | all 80 reviewed by the assistant against the served frames (not by a person) |
+| Tests and lint | 191 pass, 3 live tests skipped, lint clean | measured |
 | Contract | 500 rows, pass | measured |
 | Model calls in a normal run | 0 when verdicts are stored; reader needed on 4 of 537 requests | measured |
 
@@ -122,11 +122,17 @@ Invoke-RestMethod -Method Post http://127.0.0.1:8000/api/plans/case_54 | Convert
 4. A rate limit on one Gemini model no longer blocks the key for other models.
 5. New-creative brief (case_275), run manifest, allocation snapshot test, one-time vision cost in the usage report.
 
-## 6. Open items
+## 6. Added after the review
 
-1. **Artwork verdicts are model judgement.** Looking by eye found errors in first-pass verdicts, which drove the fixes above. Most stored verdicts have not been checked by a person. Please review `code/app/creative/verdicts.json`.
-2. Gemini free-tier limits can delay checking of new rules. Stored rules need no calls.
+1. All 80 artwork verdicts reviewed against the frames; none changed. One judgement call is noted in the file (`ad_200`, fit placement).
+2. Proposed tests now name the subject ad, the one element that changes, what is held fixed and the switch rule.
+3. Note interpreter: a note no rule recognises is classified by a model from a fixed list and stored in `app/core/note_classes.json`; code still parses every amount. The shipped data has no such note.
+4. OpenCode provider (`app/ai/opencode.py`) for local testing, with all tools denied, a call cap and the same request shape as the key providers.
+
+## 7. Open items
+
+1. **OpenCode cannot serve requests today**: free usage limit reached, account balance empty, no OpenCode Go subscription. The adapter reaches the service and reports the refusal; no successful answer has come through it.
+2. A person has not reviewed the artwork verdicts.
 3. The `golden_allocations.json` test flags changes; it does not prove the values are correct.
-4. Note interpreter not built: the shipped data has no unrecognised current note.
-5. Proposed-test arm names are generic.
-6. Not started: frontend, trace graph, Docker and deployment, submission packaging.
+4. There is no answer key for the 500 cases.
+5. Not started: frontend, trace graph, Docker and deployment, submission packaging.

@@ -12,9 +12,11 @@ from pathlib import Path
 from typing import Any
 
 from app.ai.llm import LLMClient, LLMUnavailable
+from app.ai.note_interpreter import interpret
 from app.ai.numcheck import unsupported
 from app.ai.schemas import ReaderOutput, ReviewerOutput, WriterOutput
 from app.core.money import render_number
+from app.core.notes import LimitClass, NoteClass, classify_limit_reason, classify_measurement
 from app.creative.library import (
     check_rule,
     describe,
@@ -23,6 +25,7 @@ from app.creative.library import (
     stored_verdict,
 )
 from app.decision.creative import placement_rules, played_window, static_verdict
+from app.decision.facts import load_case
 from app.decision.merge import merge
 from app.decision.policy import decide
 from app.engine.context import RunContext
@@ -105,6 +108,44 @@ class ConstraintMerge(Node):
 
     def digest(self, v: Any) -> Any:
         return {"source": v.source}
+
+
+@register
+class NoteInterpreter(_AINode):
+    """Classify notes no rule recognises, before the case facts are built. No call when all are known."""
+
+    name, requires, provides = "note_interpreter", ("request",), "note_classes"
+
+    async def run(self, ctx: RunContext, request: Any) -> Any:  # type: ignore[override]
+        llm = _client(ctx)
+        found: dict[str, str] = {}
+        for kind, text in unknown_notes(ctx.repo, ctx.case_id):
+            if llm is None:
+                found[text] = "unknown"
+                continue
+            found[text] = await interpret(llm, kind, text, ctx.case_id)
+        if found:
+            ctx.trace.event("notes_interpreted", classes=found)
+        return found
+
+    def fallback(self, ctx: RunContext, error: Exception, **inputs: Any) -> Any:
+        self.guard(ctx, error)
+        ctx.degraded = True
+        return {}
+
+    def digest(self, v: Any) -> Any:
+        return v
+
+
+def unknown_notes(repo: Any, case_id: str) -> list[tuple[str, str]]:
+    out: list[tuple[str, str]] = []
+    for scope in load_case(repo, case_id)[2]:
+        out += [("limit", lim.reason.strip()) for lim in repo.limits_by_scope.get(scope.scope_id, [])
+                if classify_limit_reason(lim.reason).cls == LimitClass.UNKNOWN]
+        for d in repo.deliveries_for_scope(scope.scope_id):
+            out += [("measurement", r.measurement_definition.strip()) for r in repo.outcomes_for(d.delivery_id)
+                    if classify_measurement(r.measurement_definition) == NoteClass.UNKNOWN]
+    return list(dict.fromkeys(out))
 
 
 @register

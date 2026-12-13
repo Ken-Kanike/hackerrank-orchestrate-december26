@@ -1497,3 +1497,4 @@ Add one row per change to this plan or to a rule it describes.
 | 2026-12-13 | Display values round half to even; vision limit is 3 images; no per-family policy modules (shared rules instead); multi-key rotation added | samples, live API errors and user request |
 
 > 2026-12-13: artwork rules (ISS-007) resolved with stored two-model verdicts; ignored handoff rules and the "not approved" misread fixed; trace dependency graph (SQL, no Neo4j) deferred to the frontend stage. Details in REPORT.md.
+> 2026-12-13: all artwork verdicts reviewed; proposed-test arms named; note interpreter and local OpenCode provider added (OpenCode quota exhausted, adapter verified up to the refusal).

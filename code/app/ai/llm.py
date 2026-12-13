@@ -21,6 +21,7 @@ from app.config import Settings
 from .cache import Cache
 from .jsonfix import parse_json
 from .keys import KeyPool, NoKeyAvailable
+from .opencode import OpenCodeProvider
 from .providers import GeminiProvider, GroqProvider, Provider, ProviderError
 from .usage import UsageLedger
 
@@ -49,7 +50,8 @@ class LLMClient:
     def __init__(self, settings: Settings, providers: dict[str, Provider] | None = None,
                  cache: Cache | None = None, ledger: UsageLedger | None = None) -> None:
         self.settings = settings
-        self.providers = providers or {"groq": GroqProvider(), "gemini": GeminiProvider()}
+        self.providers = providers or {"groq": GroqProvider(), "gemini": GeminiProvider(),
+                                       "opencode": OpenCodeProvider(settings.opencode_max_calls)}
         self.pools = {name: KeyPool(name, settings.keys_for(name)) for name in self.providers}
         self.cache = cache if cache is not None else Cache(settings.cache_dir / "llm")
         self.ledger = ledger if ledger is not None else UsageLedger(settings.cache_dir / "usage.jsonl")
@@ -71,6 +73,8 @@ class LLMClient:
         gemini = [("gemini", m) for m in dict.fromkeys([s.gemini_model, *GEMINI_FALLBACKS])]
         # Vision goes to Gemini first: it reads artwork better and Groq's vision quota is small.
         ordered = gemini + steps if s.llm_provider == "gemini" or role == "vision" else steps + gemini
+        local = [("opencode", s.opencode_model)]
+        ordered = local + ordered if s.llm_provider == "opencode" else ordered + local
         return [(p, m) for p, m in ordered if p in self.pools and len(self.pools[p])]
 
     async def ask(self, role: str, system: str, user: str, schema: type[T], *, case_id: str = "", version: str = "1",
