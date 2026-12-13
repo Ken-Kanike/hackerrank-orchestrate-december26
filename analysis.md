@@ -588,3 +588,19 @@ These are derived by me from the data. They are not verified against an answer k
 | case_38 | F4 boundary | ad_67 cancellations 82/1025 = **8.00% ≤ 8** (passes), CPO 2.62. The scope cap is NULL. | ad_67 $145 if NULL cap = uncapped (open question 1). |
 
 Measurement scripts used for this analysis were temporary scratch files and are not part of the repo.
+
+---
+
+## 17. Corrections verified by audit
+
+Checked by `code/audit/verify.py`; full table in [code/audit/report.md](code/audit/report.md). Where this section disagrees with an earlier one, this section wins.
+
+- **§5.5 media:** 121 jpg / 92 mp4 counts ads by their first path. Carousels add more files (148 jpg paths in total).
+- **§5.10 A/B:** `changed_element` is free text, with no literal "Added an opening line" label. By catalog diff, 60 of 98 comparisons change only the opening line.
+- **§8 D1:** 64 scored cases have an outcome or secondary row published after `as_of` on a delivery in their scopes (not 53).
+- **§8 D20:** On eligible (ad, scope) rows with the latest visible confirmed secondary, 21 scored cases sit exactly at the limit and 25 are within 0.5 pp (not 23 / 29).
+- **§15 Q3, fill order:** per-dollar efficiency, not total primary metric. Sample case_12 books the Midwest first ($5.39 vs $4.70 net value per dollar).
+- **§15 Q4, decision metrics:** the samples list eligible pairs only (270 of 270 entries).
+- **§15 Q7, rounding:** displayed values round to 2 decimals, half to even (5.125 renders as 5.12).
+- **§7 families:** 20 scored cases match no family signature. They use the default policy and are listed in the report.
+- **§16 case_61:** still pending. The engine picks ad_63 until the Phase 7 creative-rule tie-break exists.

@@ -1,0 +1,72 @@
+"""FastAPI app factory and lifespan (plan.md Phase 5.1)."""
+
+from __future__ import annotations
+
+import logging
+import uuid
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+
+from fastapi import FastAPI, Request, Response
+from fastapi.middleware.cors import CORSMiddleware
+
+from app.config import Settings, get_settings
+from app.data.repository import Repository
+from app.logging_setup import request_id_var, setup_logging
+from app.runs.manager import RunManager
+from app.workflows.default import build_default_graph
+
+from . import errors
+from .routes import cases, meta, runs
+from .security import RateLimiter
+
+log = logging.getLogger(__name__)
+
+
+def create_app(settings: Settings | None = None, local_writes: bool = False) -> FastAPI:
+    settings = settings or get_settings()
+
+    @asynccontextmanager
+    async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+        setup_logging()
+        repo = Repository.load(settings.dataset_dir)  # fails startup on a missing or malformed dataset
+        problems = repo.integrity_problems()
+        if problems:
+            raise RuntimeError(f"dataset integrity problems: {problems[:5]}")
+        graph = build_default_graph()
+        app.state.repo, app.state.graph = repo, graph
+        app.state.manager = RunManager(repo, graph, settings)
+        app.state.git_sha = meta._git_sha()
+        log.info("ready: %d requests loaded in %.2fs", len(repo.requests), repo.load_seconds)
+        if settings.admin_token is None and not local_writes:
+            log.warning("ADMIN_TOKEN not set: write endpoints are disabled")
+        try:
+            yield
+        finally:
+            await app.state.manager.shutdown()
+
+    app = FastAPI(title="Campaign allocation agent", version=meta.VERSION, lifespan=lifespan)
+    app.state.settings = settings
+    app.state.local_writes = local_writes
+    app.state.plans = {}
+    app.state.plan_limiter = RateLimiter(settings.plan_rate_limit_per_min)
+    errors.install(app)
+    if settings.cors_origins:
+        app.add_middleware(CORSMiddleware, allow_origins=settings.cors_origins, allow_methods=["GET", "POST"],
+                           allow_headers=["Authorization", "Content-Type"])
+
+    @app.middleware("http")
+    async def request_id(request: Request, call_next):  # type: ignore[no-untyped-def]
+        rid = request.headers.get("x-request-id") or uuid.uuid4().hex[:16]
+        rid = "".join(ch for ch in rid if ch.isalnum() or ch in "-_")[:64] or uuid.uuid4().hex[:16]
+        token = request_id_var.set(rid)
+        try:
+            response: Response = await call_next(request)
+        finally:
+            request_id_var.reset(token)
+        response.headers["x-request-id"] = rid
+        return response
+
+    for r in (meta.router, cases.router, runs.router):
+        app.include_router(r, prefix="/api")
+    return app

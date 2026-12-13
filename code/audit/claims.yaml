@@ -1,0 +1,101 @@
+# Claims from analysis.md checked by audit/verify.py (plan.md Phase 3).
+# kind: count | distribution | rule | example | interpretation
+# Counts are re-measured with independent SQL over the raw SQLite files and CSVs.
+# Rules and examples are re-derived with the Phase 2 engine.
+
+- {id: IN-01, section: "5.1", kind: count, text: "500 scored requests", expected: 500}
+- {id: IN-02, section: "5.1", kind: count, text: "30 campaigns", expected: 30}
+- {id: IN-03, section: "5.1", kind: distribution, text: "16-20 requests per campaign (min, max)", expected: [16, 20]}
+- {id: IN-04, section: "5.1", kind: count, text: "171 exact duplicate question texts (rows whose text repeats another row)", expected: 171}
+- {id: IN-05, section: "5.1", kind: distribution, text: "as_of range", expected: ["2026-01-13", "2026-12-20"]}
+- {id: IN-06, section: "5.1", kind: distribution, text: "decision_deadline offsets 2/3/4 days", expected: {"2": 98, "3": 290, "4": 112}}
+- {id: IN-07, section: "5.1", kind: distribution, text: "objectives", expected: {cost_per_outcome: 418, net_value: 52, max_confirmed_outcomes: 30}}
+- {id: IN-08, section: "5.1", kind: count, text: "outcome_value_usd filled", expected: 36}
+- {id: IN-09, section: "5.1", kind: count, text: "incentive_cost_usd filled", expected: 10}
+- {id: IN-10, section: "5.1", kind: distribution, text: "secondary operators", expected: {"<=": 490, ">=": 10}}
+- {id: IN-11, section: "5.2", kind: count, text: "37 sample requests and 37 sample outputs", expected: 37}
+
+- {id: SC-01, section: "5.4", kind: count, text: "case_scopes rows", expected: 1239}
+- {id: SC-02, section: "5.4", kind: count, text: "peer scopes (case_id NULL)", expected: 45}
+- {id: SC-03, section: "5.4", kind: distribution, text: "eligible / ineligible scopes", expected: {eligible: 726, ineligible: 468}}
+- {id: SC-04, section: "5.4", kind: distribution, text: "eligible scopes with NULL cap, and scored cases affected", expected: {scopes: 80, scored_cases: 73}}
+- {id: SC-05, section: "5.4", kind: distribution, text: "eligible scopes with cap 0, and scored cases affected", expected: {scopes: 29, scored_cases: 20}}
+- {id: SC-06, section: "5.4", kind: distribution, text: "scored cases by number of eligible scopes", expected: {"1": 344, "2": 154, "3": 2}}
+- {id: SC-07, section: "5.4", kind: count, text: "percent of scored cases with deliveries on an ineligible scope (rounded)", expected: 66}
+
+- {id: AD-01, section: "5.5", kind: distribution, text: "ads by source", expected: {campaign: 207, peer: 14}}
+- {id: AD-02, section: "5.5", kind: count, text: "ads with empty media_path", expected: 8}
+- {id: AD-03, section: "5.5", kind: distribution, text: "ads by media type (first path per ad)", expected: {jpg: 121, mp4: 92}}
+- {id: AD-04, section: "5.5", kind: distribution, text: "NULL ad_copy and NULL cta", expected: {null_copy: 3, null_cta: 18}}
+
+- {id: DL-01, section: "5.6", kind: count, text: "delivery rows", expected: 2155}
+- {id: DL-02, section: "5.6", kind: count, text: "deliveries dated in 2025", expected: 211}
+- {id: DL-03, section: "5.6", kind: count, text: "deliveries more than 180 days before their case as_of", expected: 137}
+- {id: DL-04, section: "5.6", kind: count, text: "duplicate (scope, ad, date) triples", expected: 10}
+- {id: DL-05, section: "5.6", kind: rule, text: "video_starts equals playbacks_at_start of the first segment", expected: true}
+
+- {id: OR-01, section: "5.7", kind: count, text: "outcome report rows", expected: 4571}
+- {id: OR-02, section: "5.7", kind: distribution, text: "NULL counts (pending) and zero counts", expected: {"null": 62, zero: 40}}
+- {id: OR-03, section: "5.7", kind: count, text: "outcome rows published after their case as_of", expected: 54}
+- {id: OR-04, section: "5.7", kind: count, text: "(delivery, event) pairs with several snapshots", expected: 167}
+- {id: OR-05, section: "5.7", kind: rule, text: "settles_on is set only when count is NULL", expected: true}
+- {id: OR-06, section: "5.7", kind: rule, text: "every measurement_definition text has a known class (zero UNKNOWN)", expected: 0}
+
+- {id: SR-01, section: "5.8", kind: count, text: "secondary report rows", expected: 2193}
+- {id: SR-02, section: "5.8", kind: count, text: "NULL numerators (pending)", expected: 77}
+- {id: SR-03, section: "5.8", kind: count, text: "secondary rows published after their case as_of", expected: 71}
+- {id: SR-04, section: "5.8", kind: count, text: "(delivery, metric) pairs with several snapshots", expected: 76}
+- {id: SR-05, section: "5.8", kind: count, text: "deliveries with no secondary report", expected: 59}
+- {id: SR-06, section: "5.8", kind: count, text: "zero denominators", expected: 0}
+
+- {id: LM-01, section: "5.9", kind: count, text: "ad_limits rows", expected: 792}
+- {id: LM-02, section: "5.9", kind: count, text: "max_spend_usd = 0 (hard stop)", expected: 21}
+- {id: LM-03, section: "5.9", kind: count, text: "limit above its scope cap", expected: 22}
+- {id: LM-04, section: "5.9", kind: count, text: "effective_on after reported_on (future windows)", expected: 68}
+- {id: LM-05, section: "5.9", kind: count, text: "(scope, ad) groups with several limits", expected: 194}
+- {id: LM-06, section: "5.9", kind: count, text: "rows with remaining_capacity", expected: 18}
+- {id: LM-07, section: "5.9", kind: rule, text: "every reason text has a known class (zero UNKNOWN); block and finance rows parse a price", expected: 0}
+
+- {id: AB-01, section: "5.10", kind: distribution, text: "A/B rows and comparisons", expected: {rows: 210, comparisons: 98}}
+- {id: AB-02, section: "5.10", kind: count, text: "arms spanning 2 deliveries", expected: 14}
+- {id: AB-03, section: "5.10", kind: count, text: "comparisons whose only catalog change is an added or removed opening line (verified against ads)", expected: 96}
+- {id: AB-04, section: "5.10", kind: rule, text: "every comparison has exactly 2 arms", expected: true}
+- {id: AB-05, section: "5.10", kind: count, text: "scored cases with an A/B test on their deliveries", expected: 96}
+
+- {id: VS-01, section: "5.11", kind: distribution, text: "segment rows and deliveries", expected: {rows: 594, deliveries: 270}}
+- {id: VS-02, section: "5.11", kind: rule, text: "segments are contiguous with no gaps", expected: true}
+- {id: VS-03, section: "5.11", kind: count, text: "scored cases with video segments", expected: 26}
+
+- {id: TR-01, section: "8 D20", kind: count, text: "scored cases with an eligible secondary rate exactly at the limit", expected: 23}
+- {id: TR-02, section: "8 D20", kind: count, text: "scored cases with an eligible secondary rate within 0.5 pp of the limit", expected: 29}
+- {id: TR-03, section: "8 D1", kind: count, text: "scored cases affected by post-cutoff reports", expected: 53}
+
+- {id: FA-01, section: "7", kind: rule, text: "every scored case routes to exactly one family, or is on an explicit UNMATCHED list", expected: 20}
+
+- {id: RU-01, section: "6.1", kind: rule, text: "latest visible snapshot wins; NULL is pending; measured 0 stays 0 (37 samples reproduce)", expected: 37}
+- {id: RU-02, section: "15 Q3", kind: rule, text: "fill order is by the best primary metric first", expected: "primary metric"}
+- {id: RU-03, section: "15 Q4", kind: rule, text: "decision_metrics_json in the samples includes all ad x scope pairs, ineligible ones too", expected: "all pairs"}
+- {id: RU-04, section: "15 Q7", kind: rule, text: "rendered metric values round to 2 decimals", expected: "2 decimals"}
+- {id: RU-05, section: "6.1", kind: rule, text: "closed markets in the question appear as eligible scopes with cap 0", expected: true}
+
+- {id: IP-01, section: "15 Q1", kind: interpretation, text: "eligible scope with NULL cap is uncapped (budget and ad limits still bind)"}
+- {id: IP-02, section: "15 Q2", kind: interpretation, text: "remaining_capacity converts to dollars as capacity x historical cost per outcome"}
+- {id: IP-03, section: "15 Q6", kind: interpretation, text: "the worst-case secondary (F21) is reported with status projected"}
+
+- {id: EX-case_43, section: "16", kind: example, text: "ad_41 @ scope_333 $160, $0 left", expected: {alloc: [[ad_41, scope_333, 160]], unallocated: 0}}
+- {id: EX-case_82, section: "16", kind: example, text: "ad_135 $72, ad_136 $38 (shared cap), $15 left", expected: {alloc: [[ad_135, scope_1381, 72], [ad_136, scope_1382, 38]], unallocated: 15}}
+- {id: EX-case_62, section: "16", kind: example, text: "ad_136 @ scope_675 $62, $63 left", expected: {alloc: [[ad_136, scope_675, 62]], unallocated: 63}}
+- {id: EX-case_37, section: "16", kind: example, text: "ad_98 Colorado $65, Texas $35, $30 left", expected: {alloc: [[ad_98, scope_655, 65], [ad_98, scope_656, 35]], unallocated: 30}}
+- {id: EX-case_46, section: "16", kind: example, text: "ad_58 @ scope_1082 $135", expected: {alloc: [[ad_58, scope_1082, 135]], unallocated: 0}}
+- {id: EX-case_59, section: "16", kind: example, text: "ad_101 @ scope_340 $135 (net +46.65)", expected: {alloc: [[ad_101, scope_340, 135]], unallocated: 0}}
+- {id: EX-case_54, section: "16", kind: example, text: "ad_41 block $150, $10 left", expected: {alloc: [[ad_41, scope_336, 150]], unallocated: 10}}
+- {id: EX-case_76, section: "16", kind: example, text: "ad_23 @ scope_353 $135", expected: {alloc: [[ad_23, scope_353, 135]], unallocated: 0}}
+- {id: EX-case_85, section: "16", kind: example, text: "ad_97 @ scope_213 $130", expected: {alloc: [[ad_97, scope_213, 130]], unallocated: 0}}
+- {id: EX-case_91, section: "16", kind: example, text: "rollout $147 (83 + 64); test 2 x $24 does not fit the $27 balance", expected: {alloc: [[ad_58, scope_313, 83], [ad_61, scope_314, 64]], unallocated: 27, test_fits: false}}
+- {id: EX-case_640, section: "16", kind: example, text: "ad_189 @ scope_1458 $120", expected: {alloc: [[ad_189, scope_1458, 120]], unallocated: 0}}
+- {id: EX-case_642, section: "16", kind: example, text: "fund ad_191 (worst case 2% passes)", expected: {alloc: [[ad_191, scope_1462, 140]], unallocated: 0}}
+- {id: EX-case_643, section: "16", kind: example, text: "fall back to ad_107 (worst case 3% fails)", expected: {alloc: [[ad_107, scope_1464, 140]], unallocated: 0}}
+- {id: EX-case_61, section: "16", kind: example, text: "ad_64 @ scope_1087 $140 (tie broken by the creative rule)", expected: {alloc: [[ad_64, scope_1087, 140]], unallocated: 0}, needs: "Phase 7 creative rule"}
+- {id: EX-case_38, section: "16", kind: example, text: "ad_67 $145 if NULL cap = uncapped", expected: {alloc: [[ad_67, scope_329, 145]], unallocated: 0}}
+- {id: EX-case_293, section: "16", kind: example, text: "Seattle video + Boston text, 20 orders", expected: {alloc: [[ad_13, scope_291, 60], [ad_12, scope_292, 60]], unallocated: 0}}
+- {id: EX-case_442, section: "16", kind: example, text: "bundle $42 + $58, 17 orders, $20 left", expected: {alloc: [[ad_13, scope_293, 42], [ad_12, scope_294, 58]], unallocated: 20}}
