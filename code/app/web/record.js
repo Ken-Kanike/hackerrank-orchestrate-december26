@@ -24,7 +24,7 @@ export function gates(trace) {
 }
 
 export function recordView(rec, budget, ads) {
-  if (!rec) return panel('Plan', h('div', { class: 'empty' }, 'No published plan for this case. Use “Run live”.'));
+  if (!rec) return panel('Plan', h('div', { class: 'empty' }, 'No published plan for this case. Use Run live.'));
   const total = budget ?? rec.allocations.reduce((a, x) => a + Number(x.allocation_usd), Number(rec.unallocated_budget_usd));
   return h('div', null,
     panel(`Allocation of ${usd(total)}`,

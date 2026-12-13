@@ -25,6 +25,12 @@ from .security import RateLimiter
 
 log = logging.getLogger(__name__)
 
+# The 3D scene on the landing page: its runtime is served here and needs WebAssembly and a worker;
+# only the scene file itself comes from Spline.
+CSP = ("default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; "
+       "img-src 'self' data: blob:; media-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; "
+       "connect-src 'self' data: blob: https://prod.spline.design; frame-ancestors 'none'")
+
 
 def create_app(settings: Settings | None = None, local_writes: bool = False) -> FastAPI:
     settings = settings or get_settings()
@@ -71,8 +77,7 @@ def create_app(settings: Settings | None = None, local_writes: bool = False) -> 
         response.headers["x-request-id"] = rid
         response.headers["x-content-type-options"] = "nosniff"
         if not request.url.path.startswith(("/api", "/docs", "/redoc", "/openapi")):
-            response.headers["content-security-policy"] = ("default-src 'self'; img-src 'self' data:; "
-                                                           "style-src 'self' 'unsafe-inline'; frame-ancestors 'none'")
+            response.headers["content-security-policy"] = CSP
             response.headers["cache-control"] = "no-cache"
         return response
 

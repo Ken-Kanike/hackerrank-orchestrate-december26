@@ -34,7 +34,7 @@ cd code && python -m pytest -q               # RUN_LIVE=1 adds tests that spend 
 python code/serve.py                  # http://127.0.0.1:8000
 ```
 
-One process serves the API and the UI (no build step). Screens: landing, dashboard, cases, agent workflow (live over WebSocket), sandbox (custom data, CSV/JSON upload), batch runs, evaluation. Design: [DESIGN.md](DESIGN.md). With `--host 0.0.0.0`, set `ADMIN_TOKEN` first, or batch runs and model calls stay disabled. Rules-only single cases and sandbox verdicts stay open, rate limited per client.
+One process serves the API and the UI (no build step). Screens: landing, agent console (one request, batch, your own data; live over WebSocket), analytics, cases, campaigns, experiments, evaluation. Design: [DESIGN.md](DESIGN.md). With `--host 0.0.0.0`, set `ADMIN_TOKEN` first, or batch runs and model calls stay disabled. Rules-only single cases and sandbox verdicts stay open, rate limited per client.
 
 ## How a case is solved
 

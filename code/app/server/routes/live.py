@@ -100,6 +100,43 @@ def _ad(ad: Any) -> dict[str, Any]:
                       for i, p in enumerate(ad.media_paths)]}
 
 
+@router.get("/insights")
+async def insights(request: Request) -> dict[str, Any]:
+    """Flat rows behind the analytics and experiment screens, all from output.csv."""
+    st = request.app.state
+    allocations, comparisons, creative = [], [], []
+    for cid, rec in _published(st).items():
+        r = st.repo.requests.get(cid)
+        if r is None:
+            continue
+        brief = st.repo.brief_for(r.campaign_id)
+        base = {"case_id": cid, "brand": brief.slug if brief else r.campaign_id, "objective": r.objective}
+        for a in rec["allocations"]:
+            s = st.repo.scopes.get(a["scope"].get("scope_id"))
+            allocations.append({**base, "ad": a["ad_variant_id"], "usd": a["allocation_usd"],
+                                "country": s.country if s else None, "platform": s.platform if s else None,
+                                "channel": s.channel if s else None})
+        comparisons += [{**base, **c} for c in rec["comparisons"]]
+        creative += [{**base, **c} for c in rec["creative_recommendations"]]
+    return {"allocations": allocations, "comparisons": comparisons, "creative": creative}
+
+
+@router.get("/campaigns")
+async def campaigns(request: Request) -> list[dict[str, Any]]:
+    """The retrieval side: each client's brief and creatives."""
+    repo = request.app.state.repo
+    cases: dict[str, list[str]] = {}
+    for cid in repo.case_ids("scored"):
+        cases.setdefault(repo.request(cid).campaign_id, []).append(cid)
+    out = []
+    for campaign_id, ids in sorted(cases.items()):
+        brief = repo.brief_for(campaign_id)
+        out.append({"campaign_id": campaign_id, "brand": brief.slug if brief else campaign_id,
+                    "title": brief.title if brief else campaign_id, "brief": brief.text if brief else "",
+                    "cases": ids, "ads": [{**_ad(a), "peer": a.is_peer} for a in repo.ads_by_campaign.get(campaign_id, [])]})
+    return out
+
+
 @router.get("/reports")
 async def reports() -> dict[str, str | None]:
     base = CODE_DIR / "evaluation"
@@ -192,7 +229,10 @@ async def ws_plan(ws: WebSocket) -> None:
             try:
                 await run_graph(st.graph, ctx, st.settings.case_timeout_s)
                 emit({"type": "result", "record": ctx.values["validated"], "degraded": ctx.degraded,
-                      "ads": {a: _ad(repo.ads[a]) for a in ctx.values["facts"].ads}})
+                      "ads": {a: _ad(repo.ads[a]) for a in ctx.values["facts"].ads},
+                      "budget_usd": float(ctx.values["request"].budget_usd),
+                      "placements": {s.scope_id: {"eligible": s.eligible, "cap": None if s.max_spend_usd is None
+                                                  else float(s.max_spend_usd)} for s in ctx.values["facts"].scopes}})
             except CaseFailed as e:
                 emit({"type": "error", "message": mask_secrets(f"{e.node}: {e.error}")})
             finally:

@@ -42,7 +42,8 @@ def test_ui_and_published(client):
     page = client.get("/")
     assert page.status_code == 200 and "Allocation" in page.text
     assert "default-src 'self'" in page.headers["content-security-policy"]
-    for name in ("app.js", "ui.js", "engine.js", "record.js", "flow.js", "home.js", "files.js", "styles.css"):
+    for name in ("app.js", "ui.js", "engine.js", "record.js", "hub.js", "home.js", "files.js", "pages.js", "charts.js", "styles.css",
+                 "vendor/echarts.js", "vendor/lucide.js", "vendor/spline/runtime.js"):
         assert client.get(f"/{name}").status_code == 200
     items = client.get("/api/published").json()["items"]
     assert len(items) == 500
@@ -100,3 +101,19 @@ def test_run_progress_socket(client):
         while (event := ws.receive_json())["event"] != "finished":
             pass
     assert event["status"] == "done" and event["counts"]["failed"] == 0
+
+
+def test_insights_and_campaigns(client):
+    data = client.get("/api/insights").json()
+    items = client.get("/api/published").json()["items"]
+    funded = sum(i["budget_usd"] - i["unallocated_usd"] for i in items)
+    assert abs(sum(a["usd"] for a in data["allocations"]) - funded) < 0.01
+    assert data["comparisons"] and data["creative"]
+    campaigns = client.get("/api/campaigns").json()
+    assert len(campaigns) == 30 and all(c["brief"] and c["ads"] and c["cases"] for c in campaigns)
+
+
+def test_result_carries_what_the_confirmation_needs(client):
+    result = solve(client, {"case_id": "case_36"})[-1]
+    assert result["budget_usd"] == 125
+    assert all(a["scope"]["scope_id"] in result["placements"] for a in result["record"]["allocations"])

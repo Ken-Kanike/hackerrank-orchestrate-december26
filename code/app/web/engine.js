@@ -1,54 +1,89 @@
-// Live engine view: the workflow graph, a console of what the agent does, and the result, fed by a WebSocket.
-import { h, api, wsUrl, toast, panel, chip, field, option } from './ui.js';
-import { flowCanvas } from './flow.js';
+// One case, live: agent board, activity feed, then validation, confirmation, plan and trace. Fed by a WebSocket.
+import { h, wsUrl, toast, chip, card, icon, field, option, usd } from './ui.js';
+import { agentBoard } from './hub.js';
+import { download } from './files.js';
 import { recordView, traceView, gates } from './record.js';
 
-let workflow;
+function checks(e, trace) {
+  const rec = e.record, cents = (n) => Math.round(Number(n) * 100);
+  const spent = rec.allocations.reduce((a, x) => a + cents(x.allocation_usd), 0);
+  const contract = trace.find((r) => r.type === 'validator_findings');
+  const by = {};
+  for (const a of rec.allocations) by[a.scope.scope_id] = (by[a.scope.scope_id] || 0) + cents(a.allocation_usd);
+  const overCap = Object.entries(by).filter(([id, v]) => e.placements[id]?.cap != null && v > cents(e.placements[id].cap));
+  const closed = Object.keys(by).filter((id) => e.placements[id] && e.placements[id].eligible !== true);
+  const funded = new Set(rec.allocations.map((a) => `${a.ad_variant_id}@${a.scope.scope_id}`));
+  const failing = rec.decision_metrics.filter((m) => funded.has(`${m.ad_variant_id}@${m.scope.scope_id}`) && m.secondary.meets_limit === false);
+  const late = trace.find((r) => r.node === 'case_facts')?.output?.rows.reduce((a, r) => a + r.post_cutoff_ignored.length, 0) || 0;
+  return [
+    ['Output contract', contract && !contract.errors.length, contract?.errors.join('; ') || 'Every column and cited ID is valid.'],
+    ['Budget reconciles', spent + cents(rec.unallocated_budget_usd) === cents(e.budget_usd), `${usd(spent / 100)} funded + ${usd(rec.unallocated_budget_usd)} held = ${usd(e.budget_usd)}`],
+    ['Placement caps and eligibility', !overCap.length && !closed.length, overCap.length || closed.length ? `Problem at ${[...overCap.map((x) => x[0]), ...closed].join(', ')}` : 'No funded placement is closed or over its cap.'],
+    ['Secondary limit', !failing.length, failing.length ? `${failing.map((m) => m.ad_variant_id).join(', ')} funded despite failing the limit` : 'No funded ad is known to break the limit.'],
+    ['Evidence attached', rec.evidence_refs.length > 0, `${rec.evidence_refs.length} source records cited; ${late} report(s) dated after the cutoff were ignored.`],
+  ];
+}
 
-/** Builds the engine panels. run(payload, budget) streams one case; pacing only slows the display. */
-export async function liveEngine() {
-  workflow ||= await api('/workflow');
+function confirmPanel(e, trace) {
+  const list = checks(e, trace);
+  const ok = list.every((c) => c[1]);
+  const state = h('span', null, chip('awaiting your confirmation', 'warn'));
+  const save = h('button', { class: 'btn ghost', disabled: true, onclick: () => download(`${e.record.case_id}_plan.json`, JSON.stringify(e.record, null, 2), 'application/json') }, icon('Download'), 'Download plan');
+  const approve = h('button', { class: 'btn', onclick: () => {
+    state.replaceChildren(chip(`approved ${new Date().toLocaleTimeString()}`, 'good'));
+    approve.disabled = true;
+    save.disabled = false;
+  } }, icon('Check'), ok ? 'Approve plan' : 'Approve despite failed checks');
+  return card('Validation and confirmation', 'ShieldCheck', chip(ok ? `${list.length}/${list.length} checks passed` : 'needs attention', ok ? 'good' : 'bad'),
+    list.map(([name, pass, text]) => h('div', { class: 'check ' + (pass ? 'good' : 'bad') }, icon(pass ? 'CircleCheck' : 'TriangleAlert'), h('div', null, h('b', null, name), h('div', { class: 'muted' }, text)))),
+    h('div', { class: 'row between', style: 'margin-top:14px' }, state, h('div', { class: 'row' }, save, approve)),
+    h('small', { class: 'muted' }, 'Approval stays in this browser session; nothing is sent to an ad platform.'));
+}
+
+/** run(payload) streams one case. Pacing only slows the display, never the agent. */
+export function liveEngine() {
   const outputs = {};
-  const detail = h('div', null, h('small', null, 'Select a step in the graph to see what it read and produced.'));
-  const graph = flowCanvas(workflow, (name) => {
-    graph.pick(name);
-    const n = workflow.nodes.find((x) => x.name === name), rec = outputs[name];
-    detail.replaceChildren(h('h3', null, name), h('p', null, `Reads ${n.requires.join(', ')} · writes ${n.provides}`),
-      h('pre', null, rec ? JSON.stringify(rec.error ? { error: rec.error } : rec.output, null, 2) : 'Not run yet.'));
+  const detail = h('div', { class: 'inspect' }, h('p', { class: 'muted' }, 'Select a module on the board to see what it received and produced.'));
+  const board = agentBoard((id) => {
+    board.pick(id);
+    const m = board.module(id);
+    detail.replaceChildren(h('h3', null, m.title), ...m.nodes.map((n) => h('details', { open: m.nodes.length === 1, class: 'step' },
+      h('summary', { style: 'display:flex;justify-content:space-between' }, h('b', null, n.replaceAll('_', ' ')), chip(outputs[n]?.status || 'not run', outputs[n]?.status === 'ok' ? 'good' : '')),
+      h('pre', null, outputs[n] ? JSON.stringify(outputs[n].error ? { error: outputs[n].error } : outputs[n].output, null, 2) : 'Not run yet.'))));
   });
-  const log = h('div', { class: 'console', role: 'log', 'aria-label': 'Agent activity' }, h('div', null, h('b', null, 'idle'), h('span', null, 'Start a run to watch the agent work.')));
+  const log = h('div', { class: 'console', role: 'log', 'aria-label': 'Agent activity' }, h('div', null, h('b', null, 'idle'), h('span', null, 'Give the agent a task to see its work here.')));
   const stats = h('div', { class: 'row' });
   const result = h('div');
-  const pace = h('select', { value: '120' }, option('0', 'Full speed'), option('120', 'Watchable'), option('450', 'Step by step'));
-  let socket, timer = null, queue = [], trace = [], count = {}, budget = null;
+  const pace = h('select', { value: '160' }, option('0', 'Instant'), option('160', 'Watchable'), option('500', 'Slow'));
+  let socket, timer = null, queue = [], trace = [], count = {};
 
   const line = (cls, tag, text) => {
     log.append(h('div', { class: cls }, h('b', null, tag), h('span', null, text)));
     log.scrollTop = log.scrollHeight;
   };
-  const tally = () => stats.replaceChildren(chip(`${count.steps} steps`, 'good'), chip(`${count.tools} data lookups`, 'info'),
-    chip(`${count.llm} model calls`, 'ai'), chip(`${count.tokens} tokens`, 'ai'));
+  const tally = () => stats.replaceChildren(chip(`${count.tools} data lookups`, 'info'), chip(`${count.llm} model calls`, 'ai'), chip(`${count.tokens} tokens`, 'ai'));
 
   const handlers = {
-    case_start: (e) => line('node-l', 'start', `${e.case_id} on graph "${e.graph}"`),
-    node_start: (e) => { graph.set(e.node, 'running'); line('node-l', e.kind, `▶ ${e.node} reads ${e.requires.join(', ')}`); },
-    tool: (e) => { count.tools++; line('tool', 'lookup', `${e.node}: ${e.tool}(${e.args.join(', ')}) returned ${e.rows} row(s) from ${e.table}`); },
+    case_start: (e) => line('node-l', 'start', `${e.case_id} accepted`),
+    node_start: (e) => board.start(e.node),
+    tool: (e) => { count.tools++; board.lookup(e.node); line('tool', 'lookup', `${e.tool}(${e.args.join(', ')}) returned ${e.rows} row(s) from ${e.table}`); },
     llm: (e) => {
       count.llm += e.cached ? 0 : 1;
       count.tokens += (e.input_tokens || 0) + (e.output_tokens || 0);
       line('ai', 'model', `${e.role}: ${e.provider}/${e.model} ${e.cached ? 'cache hit' : `${e.input_tokens} in, ${e.output_tokens} out`}`);
     },
     node: (e) => {
-      count.steps++;
       outputs[e.node] = e;
-      graph.set(e.node, e.status, e.status === 'ok' ? `${e.ms} ms` : e.status);
-      line(e.status === 'error' ? 'err' : 'node-l', e.status, `✓ ${e.node}${e.error ? ': ' + e.error : ` (${e.ms} ms)`}`);
+      board.finish(e.node, e.status, e.ms);
+      line(e.status === 'error' ? 'err' : 'node-l', e.status, `${e.node.replaceAll('_', ' ')}${e.error ? ': ' + e.error : ` (${e.ms} ms)`}`);
     },
-    decision_log: (e) => { line('think', 'policy', `family ${e.family}, mode ${e.mode}`); [...e.log, ...e.notes].forEach((l) => line('think', 'decide', String(l))); },
+    decision_log: (e) => [...e.log, ...e.notes].forEach((l) => line('think', 'decide', String(l))),
     validator_findings: (e) => line(e.errors.length ? 'err' : 'node-l', 'check', e.errors.length ? e.errors.join('; ') : 'output contract check passed'),
-    case_end: (e) => line(e.status === 'error' || e.status === 'timeout' ? 'err' : 'node-l', 'end', `status ${e.status}${e.ms ? ` in ${e.ms} ms` : ''}`),
-    result: (e) => result.replaceChildren(...[gates(trace), recordView(e.record, budget, e.ads), traceView(trace)].filter(Boolean)),
-    error: (e) => { line('err', 'error', e.message); toast(e.message); },
+    result: (e) => {
+      board.idle('Plan ready for review');
+      result.replaceChildren(...[confirmPanel(e, trace), recordView(e.record, e.budget_usd, e.ads), gates(trace), traceView(trace)].filter(Boolean));
+    },
+    error: (e) => { board.idle('Stopped'); line('err', 'error', e.message); toast(e.message); },
   };
 
   function drain() {
@@ -69,17 +104,16 @@ export async function liveEngine() {
     queue = [];
   }
 
-  function run(payload, caseBudget) {
+  function run(payload) {
     stop();
-    budget = caseBudget ?? null;
     trace = [];
-    count = { steps: 0, tools: 0, llm: 0, tokens: 0 };
+    count = { tools: 0, llm: 0, tokens: 0 };
     for (const k of Object.keys(outputs)) delete outputs[k];
-    graph.reset();
+    board.reset();
     log.replaceChildren();
     result.replaceChildren();
     socket = new WebSocket(wsUrl('/ws/plan'));
-    socket.onopen = () => { line('node-l', 'socket', 'connected'); socket.send(JSON.stringify(payload)); };
+    socket.onopen = () => socket.send(JSON.stringify(payload));
     socket.onmessage = (m) => {
       const e = JSON.parse(m.data);
       if (['node', 'case_start', 'case_end', 'decision_log', 'validator_findings'].includes(e.type)) trace.push(e);
@@ -90,11 +124,8 @@ export async function liveEngine() {
   }
 
   const el = h('div', null,
-    h('div', { class: 'studio' },
-      panel(null, h('div', { class: 'row', style: 'justify-content:space-between;margin-bottom:10px' },
-        h('h2', { style: 'margin:0' }, 'Agent workflow'), h('div', { class: 'row' }, stats, field('Playback', pace))), graph.el),
-      h('section', { class: 'panel inspector' }, h('h2', null, 'Node inspector'), detail)),
-    panel('Activity: tool calls, model calls and decisions', log),
+    card('Agent at work', 'Cpu', h('div', { class: 'row' }, stats, field('Playback', pace)), board.el),
+    h('div', { class: 'grid g21' }, card('Activity', 'SquareTerminal', null, log), card('Module inspector', 'ScanSearch', null, detail)),
     result);
   return { el, run, stop };
 }
